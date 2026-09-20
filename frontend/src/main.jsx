@@ -298,6 +298,10 @@ function App() {
     setPage(p);
     setGlobalQuery('');
   };
+  const logout = async () => {
+    await api('/console/session', {method:'DELETE'});
+    setAuthenticated(false);setPage('overview');setDrawer(null);setModal(null);
+  };
   return <SessionContext.Provider value={{me,team}}><div className="shell"><aside className="sidebar"><a className="brand" href="#" onClick={e => {
         e.preventDefault();
         navigate('overview');
@@ -305,16 +309,11 @@ function App() {
               hour12: false
             })}</small></div><button className="help-link" onClick={() => setModal({
           type: 'help'
-        })}><CircleHelp size={18} />{t("工作台使用指南")}<ArrowUpRight size={15} /></button><div className="profile"><span className="avatar">RG</span><div><strong>{me.display_name}</strong><small>{roleLabel(me.role)}</small></div><button className="iconbtn" title={t("退出工作台")} onClick={async () => {
-            await api('/console/session', {
-              method: 'DELETE'
-            });
-            setAuthenticated(false);setPage('overview');setDrawer(null);setModal(null);
-          }}><LogOut size={16} /></button></div></div></aside>
+        })}><CircleHelp size={18} />{t("工作台使用指南")}<ArrowUpRight size={15} /></button><div className="profile"><span className="avatar">RG</span><div><strong>{me.display_name}</strong><small>{roleLabel(me.role)}</small></div><button className="iconbtn" aria-label={t("退出登录")} title={t("退出登录")} onClick={logout}><LogOut size={16} /></button></div></div></aside>
  <div className="main-shell"><header className="topbar"><div className="breadcrumb">{t("工作空间")}<ChevronRight size={14} /><strong>{navs.find(n => n[0] === page)?.[1]}</strong></div><div className="top-tools"><LanguagePicker/><form className="global-search" onSubmit={e => {
             e.preventDefault();
             setPage('events');
-          }}><Search size={16} /><input id="global-search" placeholder={t("搜索事件或客户…")} value={globalQuery} onChange={e => setGlobalQuery(e.target.value)} /><kbd>Ctrl K</kbd></form><span className="environment"><i />{t("本地开发")}</span><button className="iconbtn notification" onClick={() => navigate('cases')} aria-label={t("待处理案件")}><Bell size={19} />{overview.pending_cases > 0 && <i />}</button></div></header>
+          }}><Search size={16} /><input id="global-search" placeholder={t("搜索事件或客户…")} value={globalQuery} onChange={e => setGlobalQuery(e.target.value)} /><kbd>Ctrl K</kbd></form><span className="environment"><i />{t("本地开发")}</span><button className="iconbtn notification" onClick={() => navigate('cases')} aria-label={t("待处理案件")}><Bell size={19} />{overview.pending_cases > 0 && <i />}</button><button className="secondary top-logout" onClick={logout} aria-label={t("退出登录")}><LogOut size={15}/><span>{t("退出登录")}</span></button></div></header>
  <main><div className="page-heading"><div><div className="eyebrow">RISK OPERATIONS / {page.toUpperCase()}</div><h1>{navs.find(n => n[0] === page)?.[1]}</h1><p>{{
                 overview: t("洞察业务风险，让每一次决策都有据可循。"),
                 events: t("从业务事件到风险结论，还原每一次决策。"),

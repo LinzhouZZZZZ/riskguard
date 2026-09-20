@@ -1826,5 +1826,9 @@
   "存在长期未更新的汇率": {
     "en": "Some FX rates have not been updated recently",
     "fr": "Certains taux de change n’ont pas été mis à jour récemment"
+  },
+  "退出登录": {
+    "en": "Sign out",
+    "fr": "Se déconnecter"
   }
 }

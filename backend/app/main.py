@@ -12,7 +12,7 @@ from .schemas import CustomerIn, EventIn, FxRateIn, ListIn, ResolutionIn, RuleIn
 from .service import audit, decision_view, ingest, lock_pipeline
 from fastapi import Request
 
-app = FastAPI(title='RiskGuard SME Risk Control Platform', version='0.2.1')
+app = FastAPI(title='RiskGuard SME Risk Control Platform', version='0.2.2')
 
 def session_dependency():
     with Session() as session:
@@ -42,7 +42,7 @@ def ready(session=SessionDep):
 
 @app.post('/api/customers', dependencies=AUTH, status_code=201)
 def customer_create(body: CustomerIn, request: Request, session=SessionDep):
-    customer = Customer(**body.model_dump())
+    customer = Customer(**body.model_dump(),organisation_id=request.state.principal.organisation_id)
     session.add(customer)
     session.flush()
     audit(session, request.state.principal.username, 'CREATE_CUSTOMER', customer.id, {})
@@ -50,15 +50,15 @@ def customer_create(body: CustomerIn, request: Request, session=SessionDep):
 
 @app.post('/api/events', dependencies=AUTH)
 def event_create(body: EventIn, request: Request, session=SessionDep):
-    return ingest(session, body, request.state.principal.username)
+    return ingest(session, body, request.state.principal.username,request.state.principal.organisation_id)
 
 @app.get('/api/events', dependencies=AUTH)
-def events(limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0), session=SessionDep):
-    return list(session.scalars(select(Event).order_by(Event.created_at.desc(), Event.id).offset(offset).limit(limit)))
+def events(request:Request,limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0), session=SessionDep):
+    return list(session.scalars(select(Event).where(Event.organisation_id==request.state.principal.organisation_id).order_by(Event.created_at.desc(), Event.id).offset(offset).limit(limit)))
 
 @app.get('/api/events/{external_id}', dependencies=AUTH)
-def event_detail(external_id: str, session=SessionDep):
-    event = session.scalar(select(Event).where(Event.external_id == external_id))
+def event_detail(external_id: str,request:Request, session=SessionDep):
+    event = session.scalar(select(Event).where(Event.organisation_id==request.state.principal.organisation_id,Event.external_id == external_id))
     if not event:
         raise HTTPException(404, 'event not found')
     return {'event': event, 'decision': decision_view(session, session.scalar(select(Decision).where(Decision.event_id == event.id))),
@@ -69,15 +69,15 @@ def features(session=SessionDep):
     return list(session.scalars(select(FeatureDefinition)))
 
 @app.get('/api/fx-rates', dependencies=AUTH)
-def fx_rates(limit: int = Query(100, ge=1, le=500), session=SessionDep):
+def fx_rates(request:Request,limit: int = Query(100, ge=1, le=500), session=SessionDep):
     return list(session.scalars(select(FxRate).order_by(
-        FxRate.base_currency, FxRate.currency, FxRate.effective_at.desc()).limit(limit)))
+        FxRate.base_currency, FxRate.currency, FxRate.effective_at.desc()).where(FxRate.organisation_id==request.state.principal.organisation_id).limit(limit)))
 
 @app.post('/api/fx-rates', dependencies=AUTH, status_code=201)
 def fx_rate_create(body: FxRateIn, request: Request, session=SessionDep):
     if body.base_currency != BASE_CURRENCY:
         raise HTTPException(422, f'base_currency must be {BASE_CURRENCY}')
-    rate = FxRate(**body.model_dump())
+    rate = FxRate(**body.model_dump(),organisation_id=request.state.principal.organisation_id)
     session.add(rate)
     session.flush()
     audit(session, request.state.principal.username, 'CREATE_FX_RATE', rate.id,
@@ -90,22 +90,22 @@ def rule_create(body: RuleIn, request: Request, session=SessionDep):
         validate_condition(body.condition)
     except (ValueError, TypeError) as error:
         raise HTTPException(422, str(error))
-    rule = Rule(**body.model_dump())
+    rule = Rule(**body.model_dump(),organisation_id=request.state.principal.organisation_id)
     session.add(rule)
     session.flush()
     audit(session, request.state.principal.username, 'CREATE_RULE_VERSION', rule.id, body.model_dump())
     return rule
 
 @app.get('/api/rules', dependencies=AUTH)
-def rules(limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0), session=SessionDep):
-    return list(session.scalars(select(Rule).order_by(Rule.key, Rule.version).offset(offset).limit(limit)))
+def rules(request:Request,limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0), session=SessionDep):
+    return list(session.scalars(select(Rule).where(Rule.organisation_id==request.state.principal.organisation_id).order_by(Rule.key, Rule.version).offset(offset).limit(limit)))
 
 @app.post('/api/strategies', dependencies=AUTH, status_code=201)
 def strategy_create(body: StrategyIn, request: Request, session=SessionDep):
-    rules = list(session.scalars(select(Rule).where(Rule.id.in_(body.rule_ids))))
+    rules = list(session.scalars(select(Rule).where(Rule.organisation_id==request.state.principal.organisation_id,Rule.id.in_(body.rule_ids))))
     if len(rules) != len(body.rule_ids) or any(r.event_type != body.event_type for r in rules):
         raise HTTPException(422, 'all rules must exist and match strategy event type')
-    strategy = Strategy(**body.model_dump(exclude={'rule_ids'}))
+    strategy = Strategy(**body.model_dump(exclude={'rule_ids'}),organisation_id=request.state.principal.organisation_id)
     session.add(strategy)
     session.flush()
     session.add_all([StrategyRule(strategy_id=strategy.id, rule_id=id) for id in body.rule_ids])
@@ -113,20 +113,20 @@ def strategy_create(body: StrategyIn, request: Request, session=SessionDep):
     return strategy
 
 @app.get('/api/strategies', dependencies=AUTH)
-def strategies(limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0), session=SessionDep):
-    return list(session.scalars(select(Strategy).order_by(Strategy.key, Strategy.version).offset(offset).limit(limit)))
+def strategies(request:Request,limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0), session=SessionDep):
+    return list(session.scalars(select(Strategy).where(Strategy.organisation_id==request.state.principal.organisation_id).order_by(Strategy.key, Strategy.version).offset(offset).limit(limit)))
 
 @app.post('/api/strategies/{id}/activate', dependencies=AUTH)
 def activate(id: str, request: Request, session=SessionDep):
     lock_pipeline(session)
     strategy = session.get(Strategy, id)
-    if not strategy:
+    if not strategy or strategy.organisation_id!=request.state.principal.organisation_id:
         raise HTTPException(404, 'strategy not found')
     if strategy.status == 'ARCHIVED':
         raise HTTPException(409, 'archived strategy cannot be activated')
     if strategy.status not in ('APPROVED','DISABLED'):
         raise HTTPException(409, 'strategy must complete backtest and two-person approval before activation')
-    previous = list(session.scalars(select(Strategy).where(Strategy.event_type == strategy.event_type, Strategy.status == 'ACTIVE')))
+    previous = list(session.scalars(select(Strategy).where(Strategy.organisation_id==strategy.organisation_id,Strategy.event_type == strategy.event_type, Strategy.status == 'ACTIVE')))
     for old in previous:
         old.status = 'DISABLED'
     session.flush()
@@ -137,20 +137,20 @@ def activate(id: str, request: Request, session=SessionDep):
 @app.post('/api/lists/entries', dependencies=AUTH, status_code=201)
 def list_create(body: ListIn, request: Request, session=SessionDep):
     lock_pipeline(session)
-    entry = ListEntry(**body.model_dump())
+    entry = ListEntry(**body.model_dump(),organisation_id=request.state.principal.organisation_id)
     session.add(entry)
     session.flush()
     audit(session, request.state.principal.username, 'ADD_BLACKLIST', entry.id, body.model_dump(mode='json'))
     return entry
 
 @app.get('/api/cases', dependencies=AUTH)
-def cases(limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0), session=SessionDep):
-    return list(session.scalars(select(RiskCase).order_by(RiskCase.created_at.desc(), RiskCase.id).offset(offset).limit(limit)))
+def cases(request:Request,limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0), session=SessionDep):
+    return list(session.scalars(select(RiskCase).where(RiskCase.organisation_id==request.state.principal.organisation_id).order_by(RiskCase.created_at.desc(), RiskCase.id).offset(offset).limit(limit)))
 
 @app.get('/api/cases/{id}', dependencies=AUTH)
-def case_detail(id: str, session=SessionDep):
+def case_detail(id: str,request:Request, session=SessionDep):
     case = session.get(RiskCase, id)
-    if not case:
+    if not case or case.organisation_id!=request.state.principal.organisation_id:
         raise HTTPException(404, 'case not found')
     from .operations import history
     return {'case': case, 'decision': decision_view(session, session.get(Decision, case.decision_id)), 'history':history(session,id)}

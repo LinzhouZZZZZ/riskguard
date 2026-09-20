@@ -10,9 +10,9 @@ from threading import Lock
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError, InvalidHashError
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import select, text
 from .features import utc
-from .models import User, UserSession, now
+from .models import DEFAULT_ORGANISATION_ID, Organisation, User, UserSession, now
 
 hasher=PasswordHasher(time_cost=3,memory_cost=65536,parallelism=2)
 dummy_hash=hasher.hash(secrets.token_urlsafe(32))
@@ -37,9 +37,10 @@ class Principal:
     username: str
     display_name: str
     role: str
+    organisation_id: str
 
 def user_view(user):
-    return {key:getattr(user,key) for key in ('id','username','display_name','role','enabled')}
+    return {key:getattr(user,key) for key in ('id','username','display_name','role','enabled','organisation_id')}
 
 def enforce(principal,*roles):
     if principal.role not in roles:raise HTTPException(403,'Permission denied')
@@ -49,7 +50,7 @@ def authenticate_request(request,session):
     if key:
         expected=os.getenv('RISKGUARD_API_KEY','')
         if not expected or not secrets.compare_digest(key,expected):raise HTTPException(401,'invalid API credential')
-        principal=Principal('integration','integration','Integration','SERVICE')
+        principal=Principal('integration','integration','Integration','SERVICE',os.getenv('RISKGUARD_DEFAULT_ORGANISATION_ID',DEFAULT_ORGANISATION_ID))
     else:
         authorization=request.headers.get('authorization','')
         token=authorization[7:] if authorization.startswith('Bearer ') else request.cookies.get('riskguard_session','')
@@ -57,7 +58,12 @@ def authenticate_request(request,session):
         user=session.get(User,record.user_id) if record else None
         if not record or record.revoked or utc(record.expires_at)<=now() or not user or not user.enabled:
             raise HTTPException(401,'invalid API credential')
-        principal=Principal(user.id,user.username,user.display_name,user.role)
+        organisation=session.get(Organisation,user.organisation_id)
+        if not organisation or not organisation.enabled:raise HTTPException(403,'organisation is disabled')
+        principal=Principal(user.id,user.username,user.display_name,user.role,user.organisation_id)
+    session.info['organisation_id']=principal.organisation_id
+    if session.bind.dialect.name=='postgresql':
+        session.execute(text("SELECT set_config('app.current_organisation', :organisation_id, true)"),{'organisation_id':principal.organisation_id})
     path=request.url.path
     if principal.role=='SERVICE':
         if not (request.method=='POST' and path in ['/api/events','/api/customers']):
@@ -65,7 +71,7 @@ def authenticate_request(request,session):
     elif path.startswith('/api/users'):
         enforce(principal,'ADMIN')
     elif request.method not in ('GET','HEAD'):
-        if '/activate' in path or '/approve' in path:enforce(principal,'ADMIN')
+        if '/activate' in path or '/approve' in path or '/reject' in path:enforce(principal,'ADMIN')
         elif path.startswith(('/api/rules','/api/strategies','/api/lists','/api/fx-rates','/api/console/strategies','/api/backtests','/api/outbox','/api/events/')):
             enforce(principal,'ADMIN','MANAGER')
     request.state.principal=principal

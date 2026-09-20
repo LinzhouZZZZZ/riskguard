@@ -143,6 +143,9 @@ def test_two_person_strategy_approval_requires_backtest(client):
     assert client.post('/api/backtests',json=run,headers=manager).status_code==201
     assert client.post('/api/strategies/'+draft['id']+'/request-approval',json=note,headers=manager).status_code==200
     assert client.post('/api/strategies/'+draft['id']+'/approve',json=note,headers=manager).status_code==403
+    rejected=client.post('/api/strategies/'+draft['id']+'/reject',json={'reason':'Clarify the release rationale'}).json()
+    assert rejected['status']=='DRAFT' and 'Rejection:' in rejected['approval_note']
+    assert client.post('/api/strategies/'+draft['id']+'/request-approval',json=note,headers=manager).status_code==200
     assert client.post('/api/strategies/'+draft['id']+'/approve',json=note).json()['status']=='APPROVED'
     assert client.post('/api/strategies/'+draft['id']+'/activate').json()['status']=='ACTIVE'
 
@@ -151,8 +154,12 @@ def test_manual_labels_and_signed_outbox_delivery(client,monkeypatch):
     label={'label':'FRAUD','source':'CHARGEBACK','observed_at':now().isoformat(),
            'loss_amount_base':'12.50','reason':'Confirmed issuer chargeback'}
     assert client.post('/api/events/label-and-deliver/label',json=label).status_code==200
+    label.update(label='LEGITIMATE',source='MANUAL',loss_amount_base=None,reason='Issuer reversed the chargeback')
+    assert client.post('/api/events/label-and-deliver/label',json=label).json()['current_revision']==2
+    history=client.get('/api/events/label-and-deliver/label-history').json()
+    assert [row['revision'] for row in history]==[2,1]
     metrics=client.get('/api/labels/metrics').json()
-    assert metrics['fraud']==1 and metrics['recall']==0
+    assert metrics['legitimate']==1 and metrics['fraud']==0
     monkeypatch.setenv('RISKGUARD_WEBHOOK_URL','https://receiver.example/risk')
     monkeypatch.setenv('RISKGUARD_WEBHOOK_SECRET','test-secret')
     captured={}
@@ -170,3 +177,21 @@ def test_manual_labels_and_signed_outbox_delivery(client,monkeypatch):
         row=session.scalar(select(ActionOutbox));assert row.status=='DELIVERED' and row.attempts==1
     with client.factory.begin() as session:
         assert dispatch(session,client=Receiver())['selected']==0
+
+def test_delivery_dead_letter_retry_and_monitoring(client,monkeypatch):
+    submit(client,event('dead-delivery'))
+    monkeypatch.setenv('RISKGUARD_WEBHOOK_URL','https://receiver.example/risk')
+    monkeypatch.setenv('RISKGUARD_WEBHOOK_SECRET','test-secret')
+    monkeypatch.setenv('RISKGUARD_WEBHOOK_MAX_ATTEMPTS','1')
+    class Receiver:
+        def post(self,*args,**kwargs):raise RuntimeError('receiver unavailable')
+    from app.outbox import dispatch
+    with client.factory.begin() as session:
+        report=dispatch(session,client=Receiver())
+    assert report['failed']==1
+    row=client.get('/api/outbox').json()[0]
+    assert row['status']=='DEAD' and row['attempts']==1
+    monitoring=client.get('/api/monitoring').json()
+    assert monitoring['delivery']['DEAD']==1
+    assert monitoring['alerts'][0]['code']=='DELIVERY_DEAD'
+    assert client.post('/api/outbox/'+row['id']+'/retry').json()['status']=='PENDING'

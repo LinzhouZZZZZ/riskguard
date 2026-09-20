@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from decimal import Decimal
 from uuid import uuid4
-from sqlalchemy import (JSON, Boolean, CheckConstraint, DateTime, ForeignKey,
+from sqlalchemy import (JSON, Boolean, CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint,
                         Index, Integer, Numeric, String, UniqueConstraint, text)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -14,22 +14,36 @@ class Base(DeclarativeBase):
     pass
 
 J = JSON().with_variant(JSONB(), "postgresql")
+DEFAULT_ORGANISATION_ID = '00000000-0000-0000-0000-000000000001'
+
+class Organisation(Base):
+    __tablename__ = 'organisations'
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    slug: Mapped[str] = mapped_column(String(80), unique=True)
+    name: Mapped[str] = mapped_column(String(120))
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 class Record:
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    organisation_id: Mapped[str] = mapped_column(ForeignKey('organisations.id'), default=DEFAULT_ORGANISATION_ID,
+                                                  server_default=DEFAULT_ORGANISATION_ID, index=True)
 
 class Customer(Base):
     __tablename__ = "customers"
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     country: Mapped[str] = mapped_column(String(2))
     registered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    organisation_id: Mapped[str] = mapped_column(ForeignKey('organisations.id'), primary_key=True,
+                                                  default=DEFAULT_ORGANISATION_ID, server_default=DEFAULT_ORGANISATION_ID,
+                                                  index=True)
 
 class Event(Record, Base):
     __tablename__ = "events"
-    external_id: Mapped[str] = mapped_column(String(128), unique=True)
+    external_id: Mapped[str] = mapped_column(String(128))
     event_type: Mapped[str] = mapped_column(String(32))
-    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id"))
+    customer_id: Mapped[str] = mapped_column(String(128))
     occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     device_id: Mapped[str | None] = mapped_column(String(128))
     ip_address: Mapped[str | None] = mapped_column(String(45))
@@ -38,9 +52,11 @@ class Event(Record, Base):
     fingerprint: Mapped[str] = mapped_column(String(64))
     __table_args__ = (
         CheckConstraint("event_type IN ('PAYMENT_CREATED','LOGIN_ATTEMPT','USER_REGISTERED','PAYMENT_FAILED','PASSWORD_RESET','COUPON_CLAIMED')"),
-        Index("ix_event_customer_time", "customer_id", "occurred_at"),
-        Index("ix_event_device_time", "device_id", "occurred_at"),
-        Index("ix_event_ip_time", "ip_address", "occurred_at"),
+        Index("ix_event_customer_time", "organisation_id", "customer_id", "occurred_at"),
+        Index("ix_event_device_time", "organisation_id", "device_id", "occurred_at"),
+        Index("ix_event_ip_time", "organisation_id", "ip_address", "occurred_at"),
+        UniqueConstraint('organisation_id','external_id'),
+        ForeignKeyConstraint(['organisation_id','customer_id'],['customers.organisation_id','customers.id']),
     )
 
 class FeatureDefinition(Base):
@@ -67,7 +83,7 @@ class Rule(Record, Base):
     weight: Mapped[int] = mapped_column(Integer, default=0)
     outcome: Mapped[str | None] = mapped_column(String(20))
     priority: Mapped[int] = mapped_column(Integer, default=100)
-    __table_args__ = (UniqueConstraint("key", "version"), CheckConstraint("version > 0"),
+    __table_args__ = (UniqueConstraint("organisation_id","key", "version"), CheckConstraint("version > 0"),
                       CheckConstraint("weight >= 0 AND weight <= 100"),
                       CheckConstraint("kind IN ('SCORE','DECISION','ACTION')"))
 
@@ -85,10 +101,10 @@ class Strategy(Record, Base):
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     approval_note: Mapped[str | None] = mapped_column(String(1000))
     __table_args__ = (
-        UniqueConstraint("key", "version"), CheckConstraint("version > 0"),
+        UniqueConstraint("organisation_id","key", "version"), CheckConstraint("version > 0"),
         CheckConstraint("status IN ('DRAFT','TESTING','APPROVAL_PENDING','APPROVED','ACTIVE','DISABLED','ARCHIVED')"),
         CheckConstraint("review_threshold > 0 AND block_threshold > review_threshold AND block_threshold <= 100"),
-        Index("uq_active_strategy_event", "event_type", unique=True,
+        Index("uq_active_strategy_event", "organisation_id", "event_type", unique=True,
               postgresql_where=text("status = 'ACTIVE'"), sqlite_where=text("status = 'ACTIVE'")),
     )
 
@@ -134,7 +150,7 @@ class ListEntry(Record, Base):
     reason: Mapped[str] = mapped_column(String(1000))
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
-    __table_args__ = (UniqueConstraint("entity_type", "value"), CheckConstraint("entity_type IN ('customer','device','ip')"))
+    __table_args__ = (UniqueConstraint("organisation_id","entity_type", "value"), CheckConstraint("entity_type IN ('customer','device','ip')"))
 
 class FxRate(Record, Base):
     __tablename__ = "fx_rates"
@@ -144,9 +160,9 @@ class FxRate(Record, Base):
     effective_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     source: Mapped[str] = mapped_column(String(80))
     __table_args__ = (
-        UniqueConstraint("base_currency", "currency", "effective_at"),
+        UniqueConstraint("organisation_id","base_currency", "currency", "effective_at"),
         CheckConstraint("rate > 0"),
-        Index("ix_fx_rate_lookup", "base_currency", "currency", "effective_at"),
+        Index("ix_fx_rate_lookup", "organisation_id", "base_currency", "currency", "effective_at"),
     )
 
 class AuditLog(Record, Base):
@@ -196,11 +212,30 @@ class FraudLabel(Record, Base):
     actor_id: Mapped[str | None] = mapped_column(ForeignKey('users.id'))
     loss_amount_base: Mapped[Decimal | None] = mapped_column(Numeric(30, 6))
     reason: Mapped[str] = mapped_column(String(2000))
+    current_revision: Mapped[int] = mapped_column(Integer, default=1, server_default='1')
     __table_args__ = (
         CheckConstraint("label IN ('FRAUD','LEGITIMATE')"),
         CheckConstraint("source IN ('CASE','CHARGEBACK','CUSTOMER_REPORT','MANUAL','IMPORT')"),
         CheckConstraint('loss_amount_base IS NULL OR loss_amount_base >= 0'),
         Index('ix_fraud_label_observed', 'observed_at'),
+    )
+
+class FraudLabelRevision(Record, Base):
+    __tablename__ = 'fraud_label_revisions'
+    label_id: Mapped[str] = mapped_column(ForeignKey('fraud_labels.id'))
+    event_id: Mapped[str] = mapped_column(ForeignKey('events.id'))
+    revision: Mapped[int] = mapped_column(Integer)
+    label: Mapped[str] = mapped_column(String(16))
+    source: Mapped[str] = mapped_column(String(32))
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    actor_id: Mapped[str | None] = mapped_column(ForeignKey('users.id'))
+    loss_amount_base: Mapped[Decimal | None] = mapped_column(Numeric(30, 6))
+    reason: Mapped[str] = mapped_column(String(2000))
+    __table_args__ = (
+        UniqueConstraint('label_id','revision'),
+        CheckConstraint("label IN ('FRAUD','LEGITIMATE')"),
+        CheckConstraint("source IN ('CASE','CHARGEBACK','CUSTOMER_REPORT','MANUAL','IMPORT')"),
+        CheckConstraint('loss_amount_base IS NULL OR loss_amount_base >= 0'),
     )
 
 class ActionOutbox(Record, Base):
@@ -214,7 +249,7 @@ class ActionOutbox(Record, Base):
     delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_error: Mapped[str | None] = mapped_column(String(1000))
     __table_args__ = (
-        CheckConstraint("status IN ('PENDING','DELIVERED','FAILED')"),
+        CheckConstraint("status IN ('PENDING','DELIVERED','FAILED','DEAD')"),
         CheckConstraint('attempts >= 0'),
         Index('ix_action_outbox_delivery', 'status', 'next_attempt_at'),
     )

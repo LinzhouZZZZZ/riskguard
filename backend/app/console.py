@@ -57,6 +57,7 @@ def install_console(app, session_dependency, authenticate):
         valid=verify_password(body.password,user.password_hash if user else dummy_hash)
         if not valid or not user or not user.enabled:
             raise HTTPException(401,'Invalid username or password')
+        session.info['organisation_id']=user.organisation_id
         token=issue_session(session,user)
         response.set_cookie('riskguard_session', token, httponly=True, samesite='strict', secure=request.url.scheme=='https', max_age=28800)
         audit(session,user.username,'LOGIN',user.id,{})
@@ -72,24 +73,25 @@ def install_console(app, session_dependency, authenticate):
         return {'authenticated': False}
 
     @app.get('/api/console/overview', dependencies=auth)
-    def overview(session=session_dep):
-        counts = dict(session.execute(select(Decision.outcome, func.count()).group_by(Decision.outcome)).all())
+    def overview(request:Request,session=session_dep):
+        org=request.state.principal.organisation_id
+        counts = dict(session.execute(select(Decision.outcome, func.count()).where(Decision.organisation_id==org).group_by(Decision.outcome)).all())
         total = sum(counts.values())
-        pending = session.scalar(select(func.count()).select_from(RiskCase).where(RiskCase.status.not_in(['RESOLVED','CLOSED'])))
+        pending = session.scalar(select(func.count()).select_from(RiskCase).where(RiskCase.organisation_id==org,RiskCase.status.not_in(['RESOLVED','CLOSED'])))
         start = now().replace(hour=0,minute=0,second=0,microsecond=0)-timedelta(days=6)
-        grouped = session.execute(select(func.date(Event.occurred_at), Decision.outcome, func.count()).join(Decision, Decision.event_id==Event.id).where(Event.occurred_at>=start).group_by(func.date(Event.occurred_at),Decision.outcome)).all()
+        grouped = session.execute(select(func.date(Event.occurred_at), Decision.outcome, func.count()).join(Decision, Decision.event_id==Event.id).where(Event.organisation_id==org,Event.occurred_at>=start).group_by(func.date(Event.occurred_at),Decision.outcome)).all()
         buckets = {str((start+timedelta(days=i)).date()): {'date':str((start+timedelta(days=i)).date()),'total':0,'risk':0} for i in range(7)}
         for day, outcome, count in grouped:
             if str(day) in buckets:
                 buckets[str(day)]['total'] += count
                 buckets[str(day)]['risk'] += count if outcome != 'ALLOW' else 0
         return {'total':total, 'counts':counts, 'pending_cases':pending,
-                'active_strategies':session.scalar(select(func.count()).select_from(Strategy).where(Strategy.status=='ACTIVE')),
+                'active_strategies':session.scalar(select(func.count()).select_from(Strategy).where(Strategy.organisation_id==org,Strategy.status=='ACTIVE')),
                 'trend':list(buckets.values()), 'updated_at':now()}
 
     @app.get('/api/console/events', dependencies=auth)
-    def events(q: str='', outcome: str='', event_type: str='', limit: int=Query(10,ge=1,le=100), offset: int=Query(0,ge=0), session=session_dep):
-        query = select(Event,Decision).join(Decision,Decision.event_id==Event.id)
+    def events(request:Request,q: str='', outcome: str='', event_type: str='', limit: int=Query(10,ge=1,le=100), offset: int=Query(0,ge=0), session=session_dep):
+        query = select(Event,Decision).join(Decision,Decision.event_id==Event.id).where(Event.organisation_id==request.state.principal.organisation_id)
         if q:
             query = query.where(or_(Event.external_id.contains(q,autoescape=True),Event.customer_id.contains(q,autoescape=True)))
         if outcome: query = query.where(Decision.outcome==outcome)
@@ -102,7 +104,7 @@ def install_console(app, session_dependency, authenticate):
 
     @app.get('/api/console/cases', dependencies=auth)
     def cases(request:Request, status: str='', mine:bool=False, limit: int=Query(20,ge=1,le=100), offset: int=Query(0,ge=0), session=session_dep):
-        query = select(RiskCase,Decision,Event).join(Decision,Decision.id==RiskCase.decision_id).join(Event,Event.id==Decision.event_id)
+        query = select(RiskCase,Decision,Event).join(Decision,Decision.id==RiskCase.decision_id).join(Event,Event.id==Decision.event_id).where(RiskCase.organisation_id==request.state.principal.organisation_id)
         if status == 'PENDING': query = query.where(RiskCase.status.not_in(['RESOLVED','CLOSED']))
         elif status: query=query.where(RiskCase.status==status)
         if mine: query=query.where(RiskCase.assigned_to==request.state.principal.id)
@@ -113,8 +115,8 @@ def install_console(app, session_dependency, authenticate):
             'currency':e.payload.get('currency'),'demo':e.payload.get('demo',False)} for c,d,e in rows]}
 
     @app.get('/api/console/strategies', dependencies=auth)
-    def strategies(session=session_dep):
-        strategies=list(session.scalars(select(Strategy).order_by(Strategy.event_type,Strategy.version.desc())))
+    def strategies(request:Request,session=session_dep):
+        strategies=list(session.scalars(select(Strategy).where(Strategy.organisation_id==request.state.principal.organisation_id).order_by(Strategy.event_type,Strategy.version.desc())))
         result=[]
         for s in strategies:
             rules=list(session.scalars(select(Rule).join(StrategyRule,StrategyRule.rule_id==Rule.id).where(StrategyRule.strategy_id==s.id).order_by(Rule.priority,Rule.key)))
@@ -126,9 +128,10 @@ def install_console(app, session_dependency, authenticate):
         return result
 
     @app.get('/api/console/audit', dependencies=auth)
-    def audit(limit: int=Query(30,ge=1,le=100), offset: int=Query(0,ge=0), session=session_dep):
-        return {'total':session.scalar(select(func.count()).select_from(AuditLog)),
-                'items':list(session.scalars(select(AuditLog).order_by(AuditLog.created_at.desc(),AuditLog.id).limit(limit).offset(offset)))}
+    def audit(request:Request,limit: int=Query(30,ge=1,le=100), offset: int=Query(0,ge=0), session=session_dep):
+        org=request.state.principal.organisation_id
+        return {'total':session.scalar(select(func.count()).select_from(AuditLog).where(AuditLog.organisation_id==org)),
+                'items':list(session.scalars(select(AuditLog).where(AuditLog.organisation_id==org).order_by(AuditLog.created_at.desc(),AuditLog.id).limit(limit).offset(offset)))}
 
     @app.post('/api/console/strategies/{id}/revise', dependencies=auth, status_code=201)
     def revise(id: str, body: Revision, request: Request, session=session_dep):
@@ -137,7 +140,7 @@ def install_console(app, session_dependency, authenticate):
         from .engine import validate_condition
         lock_pipeline(session)
         source=session.get(Strategy,id)
-        if not source:
+        if not source or source.organisation_id!=request.state.principal.organisation_id:
             raise HTTPException(404,'策略不存在')
         if body.review_threshold>=body.block_threshold:
             raise HTTPException(422,'拦截阈值必须大于复核阈值')
@@ -150,21 +153,21 @@ def install_console(app, session_dependency, authenticate):
             if edit.condition==old.condition and edit.weight==old.weight and edit.outcome==old.outcome:
                 selected.append(old.id)
                 continue
-            version=session.scalar(select(func.max(Rule.version)).where(Rule.key==old.key))+1
+            version=session.scalar(select(func.max(Rule.version)).where(Rule.organisation_id==source.organisation_id,Rule.key==old.key))+1
             try:
                 validated=RuleIn(key=old.key,version=version,event_type=old.event_type,kind=old.kind,
                     condition=edit.condition,weight=edit.weight,outcome=edit.outcome,priority=old.priority)
                 validate_condition(validated.condition)
             except (ValueError,TypeError) as error:
                 raise HTTPException(422,str(error))
-            rule=Rule(**validated.model_dump())
+            rule=Rule(**validated.model_dump(),organisation_id=source.organisation_id)
             session.add(rule)
             session.flush()
             selected.append(rule.id)
             audit(session,request.state.principal.username,'CREATE_RULE_VERSION',rule.id,validated.model_dump())
-        version=session.scalar(select(func.max(Strategy.version)).where(Strategy.key==source.key))+1
+        version=session.scalar(select(func.max(Strategy.version)).where(Strategy.organisation_id==source.organisation_id,Strategy.key==source.key))+1
         strategy=Strategy(key=source.key,version=version,event_type=source.event_type,
-            review_threshold=body.review_threshold,block_threshold=body.block_threshold,status='DRAFT')
+            review_threshold=body.review_threshold,block_threshold=body.block_threshold,status='DRAFT',organisation_id=source.organisation_id)
         session.add(strategy)
         session.flush()
         session.add_all(StrategyRule(strategy_id=strategy.id,rule_id=rid) for rid in selected)

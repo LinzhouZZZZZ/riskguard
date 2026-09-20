@@ -34,12 +34,13 @@ CATALOG = {
     'coupon_claim_count_24h': ('number', 'Customer coupon claims in 24h including current'),
 }
 
-def fx_rate_at(session, currency, at):
+def fx_rate_at(session, currency, at, organisation_id=None):
     if not currency:
         return None, None, None, 'NOT_APPLICABLE'
     if currency == BASE_CURRENCY:
         return Decimal('1'), utc(at), 'IDENTITY', 'OK'
     record = session.scalar(select(FxRate).where(
+        FxRate.organisation_id == (organisation_id or session.info.get('organisation_id')),
         FxRate.base_currency == BASE_CURRENCY,
         FxRate.currency == currency,
         FxRate.effective_at <= utc(at),
@@ -58,10 +59,10 @@ def utc(dt):
 
 def calculate(session, event):
     t = utc(event.occurred_at)
-    customer = session.get(Customer, event.customer_id)
+    customer = session.scalar(select(Customer).where(Customer.organisation_id==event.organisation_id,Customer.id==event.customer_id))
     # Index-backed bounded history; replace with aggregate providers for high-volume tenants.
     prior = list(session.scalars(select(Event).where(
-        Event.customer_id == event.customer_id, Event.id != event.id,
+        Event.organisation_id==event.organisation_id,Event.customer_id == event.customer_id, Event.id != event.id,
         Event.occurred_at >= t - timedelta(days=30), Event.occurred_at <= t)))
     all_events = prior + [event]
     def count(kind, delta, predicate=lambda e: True):
@@ -78,18 +79,18 @@ def calculate(session, event):
         if saved is not None and saved_status == 'OK':
             normalized_amounts.append(Decimal(str(saved)))
             continue
-        rate, _, _, status = fx_rate_at(session, previous.payload.get('currency'), previous.occurred_at)
+        rate, _, _, status = fx_rate_at(session, previous.payload.get('currency'), previous.occurred_at,event.organisation_id)
         if rate is not None and status == 'OK':
             normalized_amounts.append(Decimal(previous.payload['amount']) * rate)
     def related(column, value, delta):
         if value is None:
             return []
-        return list(session.scalars(select(Event).where(column == value, Event.id != event.id,
+        return list(session.scalars(select(Event).where(Event.organisation_id==event.organisation_id,column == value, Event.id != event.id,
                     Event.occurred_at >= t - delta, Event.occurred_at <= t)))
     device_history = related(Event.device_id, event.device_id, timedelta(days=30))
     ip_history = related(Event.ip_address, event.ip_address, timedelta(hours=1))
     currency = event.payload.get('currency') if event.event_type in ('PAYMENT_CREATED','PAYMENT_FAILED') else None
-    rate, rate_time, rate_source, conversion_status = fx_rate_at(session, currency, t)
+    rate, rate_time, rate_source, conversion_status = fx_rate_at(session, currency, t,event.organisation_id)
     amount = Decimal(event.payload['amount']) if currency else None
     amount_base = amount * rate if amount is not None and rate is not None else None
     result = {
@@ -115,6 +116,6 @@ def calculate(session, event):
         'coupon_claim_count_24h': count('COUPON_CLAIMED', timedelta(days=1)),
     }
     for kind, value in [('customer', event.customer_id), ('device', event.device_id), ('ip', event.ip_address)]:
-        entry = session.scalar(select(ListEntry).where(ListEntry.entity_type == kind, ListEntry.value == value, ListEntry.enabled.is_(True))) if value else None
+        entry = session.scalar(select(ListEntry).where(ListEntry.organisation_id==event.organisation_id,ListEntry.entity_type == kind, ListEntry.value == value, ListEntry.enabled.is_(True))) if value else None
         result[f'{kind}_blacklisted'] = bool(entry and (entry.expires_at is None or utc(entry.expires_at) > now()))
     return result

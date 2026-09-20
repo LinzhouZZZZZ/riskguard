@@ -22,4 +22,4 @@
 @media(max-width:1050px){.backtest-form{grid-template-columns:1fr 1fr}.backtest-summary{grid-template-columns:1fr 1fr 1fr}.backtest-summary p{grid-column:1/-1;border-left:0;padding:0}.row-actions{flex-wrap:wrap;gap:8px}}
 @media(max-width:650px){.backtest-form{grid-template-columns:1fr}.case-owner{grid-template-columns:1fr 1fr}.case-owner>div:first-child{grid-column:1/-1}}
 
-.badge.APPROVED,.badge.DELIVERED{color:#58a48a;background:#f0f8f4}.badge.APPROVAL_PENDING,.badge.PENDING{color:#c29655;background:#fcf5e9}.badge.FAILED{color:#c77980;background:#fbf0f1}
+.badge.APPROVED,.badge.DELIVERED{color:#58a48a;background:#f0f8f4}.badge.APPROVAL_PENDING,.badge.PENDING{color:#c29655;background:#fcf5e9}.badge.FAILED,.badge.DEAD{color:#c77980;background:#fbf0f1}

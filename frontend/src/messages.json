@@ -1770,5 +1770,61 @@
   "重试决策消息": {
     "en": "Retry decision message",
     "fr": "Réessayer le message de décision"
+  },
+  "策略 v{0} 已驳回": {
+    "en": "Strategy v{0} rejected",
+    "fr": "Stratégie v{0} rejetée"
+  },
+  "驳回此版本": {
+    "en": "Reject this version",
+    "fr": "Rejeter cette version"
+  },
+  "24 小时决策": {
+    "en": "24-hour decisions",
+    "fr": "Décisions sur 24 heures"
+  },
+  "最近一天完成的风险判断": {
+    "en": "Risk decisions completed in the past day",
+    "fr": "Décisions de risque prises au cours des dernières 24 heures"
+  },
+  "{0} 个已超过 24 小时": {
+    "en": "{0} older than 24 hours",
+    "fr": "{0} de plus de 24 heures"
+  },
+  "交付异常": {
+    "en": "Delivery issues",
+    "fr": "Anomalies de livraison"
+  },
+  "{0} 条死信需人工处理": {
+    "en": "{0} dead letters need attention",
+    "fr": "{0} lettres mortes nécessitent une intervention"
+  },
+  "过期汇率": {
+    "en": "Stale FX rates",
+    "fr": "Taux de change obsolètes"
+  },
+  "超过 96 小时未更新的币种": {
+    "en": "Currencies not updated for more than 96 hours",
+    "fr": "Devises non mises à jour depuis plus de 96 heures"
+  },
+  "已进入死信": {
+    "en": "Dead letter",
+    "fr": "Lettre morte"
+  },
+  "决策交付已进入死信队列": {
+    "en": "Decision delivery entered the dead-letter queue",
+    "fr": "La livraison de décision est passée dans la file des lettres mortes"
+  },
+  "决策交付正在重试": {
+    "en": "Decision delivery is retrying",
+    "fr": "La livraison de décision est en cours de nouvelle tentative"
+  },
+  "存在超过 24 小时的未结案件": {
+    "en": "Open cases older than 24 hours need attention",
+    "fr": "Des dossiers ouverts depuis plus de 24 heures nécessitent une intervention"
+  },
+  "存在长期未更新的汇率": {
+    "en": "Some FX rates have not been updated recently",
+    "fr": "Certains taux de change n’ont pas été mis à jour récemment"
   }
 }

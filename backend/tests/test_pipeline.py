@@ -7,10 +7,10 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import sessionmaker
 from app.db import make_engine
 from app.main import app, session_dependency
-from app.models import ActionOutbox, Base, Event, Decision, RiskCase, FeatureSnapshot, Strategy
+from app.models import (ActionOutbox, Base, Event, Decision, RiskCase,
+                        FeatureSnapshot, Strategy, User, now)
 from app.seed import seed
 from app.security import hash_password,issue_session,attempts
-from app.models import User
 TEST_PASSWORD="Test-password-123!"
 TEST_HASH=hash_password(TEST_PASSWORD)
 
@@ -69,6 +69,23 @@ def test_allow_and_idempotency(client):
     with client.factory() as s:
         for model in [Event, Decision, FeatureSnapshot, ActionOutbox]:
             assert s.scalar(select(func.count()).select_from(model)) == 1
+
+def test_organisation_boundary_and_reused_business_ids(client):
+    first=submit(client,event('shared-event'))
+    organisation_id='00000000-0000-0000-0000-000000000002'
+    with client.factory.begin() as session:
+        seed(session,organisation_id,'second','Second Merchant')
+        user=User(organisation_id=organisation_id,username='second-admin',display_name='Second Admin',role='ADMIN',password_hash=TEST_HASH)
+        session.add(user);session.flush()
+        second_headers={'Authorization':'Bearer '+issue_session(session,user)}
+    second=client.post('/api/events',json=event('shared-event',payload={'amount':'11','currency':'AUD'}),headers=second_headers)
+    assert second.status_code==200 and second.json()['outcome']=='ALLOW'
+    assert second.json()['decision_id']!=first['decision_id']
+    assert client.get('/api/events/shared-event').json()['decision']['decision_id']==first['decision_id']
+    assert client.get('/api/events/shared-event',headers=second_headers).json()['decision']['decision_id']==second.json()['decision_id']
+    assert client.get('/api/console/overview').json()['total']==1
+    assert client.get('/api/console/overview',headers=second_headers).json()['total']==1
+    assert client.get('/api/me',headers=second_headers).json()['organisation']['name']=='Second Merchant'
 
 def test_review_case_and_feedback(client):
     result = submit(client, event(payload={'amount':'4500.00','currency':'AUD'}))

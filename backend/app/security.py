@@ -12,7 +12,7 @@ from argon2.exceptions import VerificationError, InvalidHashError
 from fastapi import HTTPException
 from sqlalchemy import select, text
 from .features import utc
-from .models import DEFAULT_ORGANISATION_ID, Organisation, User, UserSession, now
+from .models import DEFAULT_ORGANISATION_ID, IntegrationCredential, Organisation, User, UserSession, now
 
 hasher=PasswordHasher(time_cost=3,memory_cost=65536,parallelism=2)
 dummy_hash=hasher.hash(secrets.token_urlsafe(32))
@@ -31,6 +31,8 @@ def issue_session(session,user):
     session.add(UserSession(token_hash=hashlib.sha256(token.encode()).hexdigest(),user_id=user.id,expires_at=now()+timedelta(hours=8)))
     return token
 
+def hash_api_key(value):return hashlib.sha256(value.encode()).hexdigest()
+
 @dataclass
 class Principal:
     id: str
@@ -48,9 +50,18 @@ def enforce(principal,*roles):
 def authenticate_request(request,session):
     key=request.headers.get('x-api-key','')
     if key:
-        expected=os.getenv('RISKGUARD_API_KEY','')
-        if not expected or not secrets.compare_digest(key,expected):raise HTTPException(401,'invalid API credential')
-        principal=Principal('integration','integration','Integration','SERVICE',os.getenv('RISKGUARD_DEFAULT_ORGANISATION_ID',DEFAULT_ORGANISATION_ID))
+        credential=session.scalar(select(IntegrationCredential).where(IntegrationCredential.key_hash==hash_api_key(key)))
+        if credential:
+            if not credential.enabled or (credential.expires_at and utc(credential.expires_at)<=now()):
+                raise HTTPException(401,'invalid API credential')
+            organisation=session.get(Organisation,credential.organisation_id)
+            if not organisation or not organisation.enabled:raise HTTPException(403,'organisation is disabled')
+            if not credential.last_used_at or utc(credential.last_used_at)<now()-timedelta(minutes=5):credential.last_used_at=now()
+            principal=Principal(credential.id,'api:'+credential.name,credential.name,'SERVICE',credential.organisation_id)
+        else:
+            expected=os.getenv('RISKGUARD_API_KEY','')
+            if not expected or not secrets.compare_digest(key,expected):raise HTTPException(401,'invalid API credential')
+            principal=Principal('integration','integration','Integration','SERVICE',os.getenv('RISKGUARD_DEFAULT_ORGANISATION_ID',DEFAULT_ORGANISATION_ID))
     else:
         authorization=request.headers.get('authorization','')
         token=authorization[7:] if authorization.startswith('Bearer ') else request.cookies.get('riskguard_session','')
@@ -68,7 +79,7 @@ def authenticate_request(request,session):
     if principal.role=='SERVICE':
         if not (request.method=='POST' and path in ['/api/events','/api/customers']):
             raise HTTPException(403,'Integration keys can only submit customers and events')
-    elif path.startswith('/api/users'):
+    elif path.startswith(('/api/users','/api/integrations')):
         enforce(principal,'ADMIN')
     elif request.method not in ('GET','HEAD'):
         if '/activate' in path or '/approve' in path or '/reject' in path:enforce(principal,'ADMIN')

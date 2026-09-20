@@ -15,6 +15,10 @@ if (-not (Select-String -Path '.env' -Pattern '^RISKGUARD_ADMIN_PASSWORD=' -Quie
     $adminSecret = [guid]::NewGuid().ToString('N')
     Add-Content '.env' "`nRISKGUARD_ADMIN_USERNAME=admin`nRISKGUARD_ADMIN_PASSWORD=$adminSecret"
 }
+if (-not (Select-String -Path '.env' -Pattern '^RISKGUARD_MASTER_KEY=' -Quiet)) {
+    $masterSecret = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+    Add-Content '.env' "`nRISKGUARD_MASTER_KEY=$masterSecret"
+}
 foreach ($line in Get-Content '.env') {
     if ($line -match '^([A-Z_]+)=(.*)$') { [Environment]::SetEnvironmentVariable($matches[1], $matches[2], 'Process') }
 }
@@ -60,10 +64,8 @@ try {
     if ($listening) { throw 'Port 8000 is already in use. Stop the existing API before starting another.' }
     $apiProcess = Start-Process -FilePath $python -ArgumentList @('-m','uvicorn','app.main:app','--host','127.0.0.1','--port','8000') -WorkingDirectory (Get-Location).Path -WindowStyle Hidden -RedirectStandardOutput (Join-Path $runtime 'api.stdout.log') -RedirectStandardError (Join-Path $runtime 'api.stderr.log') -PassThru
     $apiProcess.Id | Set-Content (Join-Path $runtime 'api.pid')
-    if ($env:RISKGUARD_WEBHOOK_URL -and $env:RISKGUARD_WEBHOOK_SECRET) {
-        $worker = Start-Process -FilePath $python -ArgumentList @('-m','app.outbox','--watch') -WorkingDirectory (Get-Location).Path -WindowStyle Hidden -RedirectStandardOutput (Join-Path $runtime 'outbox.stdout.log') -RedirectStandardError (Join-Path $runtime 'outbox.stderr.log') -PassThru
-        $worker.Id | Set-Content (Join-Path $runtime 'outbox.pid')
-    }
+    $worker = Start-Process -FilePath $python -ArgumentList @('-m','app.outbox','--watch') -WorkingDirectory (Get-Location).Path -WindowStyle Hidden -RedirectStandardOutput (Join-Path $runtime 'outbox.stdout.log') -RedirectStandardError (Join-Path $runtime 'outbox.stderr.log') -PassThru
+    $worker.Id | Set-Content (Join-Path $runtime 'outbox.pid')
 } finally { Pop-Location }
 $ready = $false
 for ($attempt = 0; $attempt -lt 30; $attempt++) {

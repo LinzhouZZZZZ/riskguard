@@ -2,8 +2,8 @@
 import os
 from sqlalchemy import select
 from .db import Session
-from .models import DEFAULT_ORGANISATION_ID, Organisation, User
-from .security import hash_password
+from .models import DEFAULT_ORGANISATION_ID, IntegrationCredential, Organisation, User
+from .security import hash_api_key, hash_password
 from .service import audit
 
 if __name__=='__main__':
@@ -14,6 +14,13 @@ if __name__=='__main__':
             session.add(Organisation(id=DEFAULT_ORGANISATION_ID,slug='default',name='RiskGuard Workspace'))
             session.flush()
         session.info['organisation_id']=DEFAULT_ORGANISATION_ID
+        legacy_key=os.getenv('RISKGUARD_API_KEY','')
+        legacy_hash=hash_api_key(legacy_key) if legacy_key else ''
+        if legacy_key and not session.scalar(select(IntegrationCredential).where(
+                IntegrationCredential.organisation_id==DEFAULT_ORGANISATION_ID,
+                IntegrationCredential.key_hash==legacy_hash)):
+            session.add(IntegrationCredential(organisation_id=DEFAULT_ORGANISATION_ID,name='Legacy environment key '+legacy_hash[:8],
+                key_prefix=legacy_key[:12],key_hash=legacy_hash))
         if session.scalar(select(User).where(User.organisation_id==DEFAULT_ORGANISATION_ID,User.role=='ADMIN',User.enabled.is_(True))):
             print('Administrator already configured; credentials unchanged.')
         else:

@@ -1,4 +1,4 @@
-import {SessionContext,useSession,roleLabel,UserManagement,CaseWorkflow,Backtesting,FxRates,Governance} from './Operations';
+import {SessionContext,useSession,roleLabel,UserManagement,CaseWorkflow,Backtesting,FxRates,Governance,IntegrationSettings} from './Operations';
 import {t, locale, localize, getLanguage, setLanguage} from './i18n';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -67,7 +67,7 @@ const ruleNames = localize({
   F001: '连续支付失败',
   P001: '新设备重置密码'
 });
-const navs = localize([['overview', '风险概览', LayoutDashboard], ['events', '事件中心', Activity], ['strategies', '策略管理', Workflow], ['fx', '汇率管理', Globe2], ['cases', '案件工作台', BriefcaseBusiness], ['backtests', '历史回测', HistoryIcon], ['governance','效果与交付',ShieldCheck], ['users', '团队与权限', UserRound], ['audit', '审计日志', ScrollText]]);
+const navs = localize([['overview', '风险概览', LayoutDashboard], ['events', '事件中心', Activity], ['strategies', '策略管理', Workflow], ['fx', '汇率管理', Globe2], ['cases', '案件工作台', BriefcaseBusiness], ['backtests', '历史回测', HistoryIcon], ['governance','效果与交付',ShieldCheck], ['integrations','接入配置',KeyRound], ['users', '团队与权限', UserRound], ['audit', '审计日志', ScrollText]]);
 const statusNames = localize({
   OPEN: '待处理', ASSIGNED:'已分配', IN_REVIEW:'调查中', ESCALATED:'已升级',
   RESOLVED: '已结案',
@@ -305,7 +305,7 @@ function App() {
   return <SessionContext.Provider value={{me,team}}><div className="shell"><aside className="sidebar"><a className="brand" href="#" onClick={e => {
         e.preventDefault();
         navigate('overview');
-      }}><span className="brand-icon"><ShieldCheck size={23} /></span>RiskGuard</a><div className="workspace"><span className="workspace-avatar">{(me.organisation?.name||'R').slice(0,1).toUpperCase()}</span><div><strong>{me.organisation?.name||t("RiskGuard 工作空间")}</strong><small>{t("SME · 本地环境")}</small></div><span className="workspace-dot" /></div><div className="nav-label">{t("工作空间")}</div><nav>{navs.filter(([id])=>id!=='users'||me.role==='ADMIN').map(([id, label, Icon]) => <button key={id} aria-label={label} className={page === id ? 'selected' : ''} onClick={() => navigate(id)}><Icon size={19} /><span>{label}</span>{id === 'cases' && overview.pending_cases > 0 && <em>{overview.pending_cases}</em>}</button>)}</nav><div className="sidebar-bottom"><div className="system-card"><div><span className="live-dot" />{t("决策服务已连接")}</div><p>{t("{0} 套策略正在保护业务",overview.active_strategies)}</p><small>{t("更新于")} {new Date(overview.updated_at).toLocaleTimeString(locale(), {
+      }}><span className="brand-icon"><ShieldCheck size={23} /></span>RiskGuard</a><div className="workspace"><span className="workspace-avatar">{(me.organisation?.name||'R').slice(0,1).toUpperCase()}</span><div><strong>{me.organisation?.name||t("RiskGuard 工作空间")}</strong><small>{t("SME · 本地环境")}</small></div><span className="workspace-dot" /></div><div className="nav-label">{t("工作空间")}</div><nav>{navs.filter(([id])=>!['users','integrations'].includes(id)||me.role==='ADMIN').map(([id, label, Icon]) => <button key={id} aria-label={label} className={page === id ? 'selected' : ''} onClick={() => navigate(id)}><Icon size={19} /><span>{label}</span>{id === 'cases' && overview.pending_cases > 0 && <em>{overview.pending_cases}</em>}</button>)}</nav><div className="sidebar-bottom"><div className="system-card"><div><span className="live-dot" />{t("决策服务已连接")}</div><p>{t("{0} 套策略正在保护业务",overview.active_strategies)}</p><small>{t("更新于")} {new Date(overview.updated_at).toLocaleTimeString(locale(), {
               hour12: false
             })}</small></div><button className="help-link" onClick={() => setModal({
           type: 'help'
@@ -319,7 +319,7 @@ function App() {
                 events: t("从业务事件到风险结论，还原每一次决策。"),
                 strategies: t("让风控逻辑可配置、可追溯，也可安全回滚。"),
                 cases: t("聚合风险证据，完成从发现到处置的闭环。"),
-                users:t("让成员各司其职，关键操作可追溯。"), fx:t("管理事件时点汇率，让不同币种使用同一风险口径。"), governance:t("用确认标签衡量效果，并跟踪每一条业务决策的交付。"), backtests:t("上线之前，先用历史证据检验策略变化。"), audit: t("关键操作完整留痕，让策略和处置有迹可查。")
+                users:t("让成员各司其职，关键操作可追溯。"), integrations:t("管理当前组织的业务接入密钥和决策交付地址。"), fx:t("管理事件时点汇率，让不同币种使用同一风险口径。"), governance:t("用确认标签衡量效果，并跟踪每一条业务决策的交付。"), backtests:t("上线之前，先用历史证据检验策略变化。"), audit: t("关键操作完整留痕，让策略和处置有迹可查。")
               }[page]}</p></div><div className="heading-actions"><button className="secondary" onClick={reload}><RefreshCw size={15} />{t("刷新")}</button><button className="primary" onClick={() => setModal({
               type: 'event'
             })}><Plus size={17} />{t("提交测试事件")}</button></div></div>
@@ -335,6 +335,7 @@ function App() {
  {page==='backtests'&&<Backtesting api={api} strategies={strategies} refresh={refresh}/>}
  {page==='fx'&&<FxRates api={api} refresh={refresh}/>}
  {page==='governance'&&<Governance api={api} refresh={refresh}/>}
+ {page==='integrations'&&<IntegrationSettings api={api} refresh={refresh}/>}
  {page === 'audit' && <Audit refresh={refresh} />}
  <footer><span><ShieldCheck size={13} />{t("RiskGuard SME · 风险决策与运营平台")}</span><span>{t("可解释决策 · 完整证据 · 审计留痕")}</span></footer></main></div>
  {toast && <div className="toast" role="status"><CheckCircle2 size={18} />{toast}</div>}{loadingDetail && <div className="loading-toast">{t("正在加载决策证据…")}</div>}

@@ -22,6 +22,10 @@ The verification script refuses to overwrite the primary `riskguard` database. A
 
 Webhook delivery retries use exponential backoff. After `RISKGUARD_WEBHOOK_MAX_ATTEMPTS` failures the message moves to `DEAD`, appears as a critical alert in **效果与交付**, and is no longer retried automatically. Confirm the receiver and signing secret, then use **重试** to move the message back to `PENDING`. Receivers must deduplicate by `X-RiskGuard-Event`.
 
+Each workspace configures its own endpoint and credentials in **接入配置**. API keys and webhook signing secrets are shown only when created or rotated. Store them in the calling system's secret manager before leaving the page. Revoking an API key takes effect immediately. Disabling a configured webhook pauses delivery for that workspace and does not fall back to the legacy environment endpoint.
+
+`RISKGUARD_MASTER_KEY` encrypts webhook signing secrets at rest. Keep the same value across API and worker processes, back it up separately from the database, and restore it together with the database. Losing or changing it makes existing signing secrets unreadable; rotate each affected webhook secret after restoring the correct master key. The `RISKGUARD_API_KEY`, `RISKGUARD_WEBHOOK_URL`, and `RISKGUARD_WEBHOOK_SECRET` environment settings remain migration fallbacks for the default workspace.
+
 ## Workspace provisioning
 
 Set a one-time password in the current shell and create the workspace:

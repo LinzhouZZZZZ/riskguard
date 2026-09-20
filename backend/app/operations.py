@@ -3,13 +3,16 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 import os
+import secrets
 from typing import Literal
+from urllib.parse import urlparse
 from fastapi import Depends, HTTPException, Request, Query
 from pydantic import BaseModel, ConfigDict, Field, AwareDatetime, field_validator, model_validator
 from sqlalchemy import select, func
 from .models import (ActionOutbox, User, UserSession, RiskCase, CaseActivity, BacktestRun, Strategy,
     StrategyRule, Rule, Event, Decision, FeatureSnapshot, FraudLabel, FraudLabelRevision, FxRate,
-    Organisation, now)
+    IntegrationCredential, Organisation, WebhookEndpoint, now)
+from .crypto import encrypt_secret
 from .security import enforce, hash_password, user_view
 from .service import audit, lock_pipeline
 from .engine import decide
@@ -80,6 +83,35 @@ class LabelInput(Input):
         if self.observed_at.astimezone(timezone.utc)>now():raise ValueError('Label observation time cannot be in the future')
         return self
 
+class ApiKeyInput(Input):
+    name: str=Field(min_length=3,max_length=100)
+    expires_at: AwareDatetime | None=None
+    @field_validator('name')
+    @classmethod
+    def key_name(cls,value):
+        if not value.strip():raise ValueError('Credential name is required')
+        return value.strip()
+    @model_validator(mode='after')
+    def future_expiry(self):
+        if self.expires_at and self.expires_at.astimezone(timezone.utc)<=now():raise ValueError('Expiry must be in the future')
+        return self
+
+class WebhookInput(Input):
+    url: str=Field(min_length=8,max_length=2048)
+    enabled: bool=True
+    rotate_secret: bool=False
+    @field_validator('url')
+    @classmethod
+    def safe_url(cls,value):
+        parsed=urlparse(value.strip())
+        local=parsed.hostname in ('localhost','127.0.0.1','::1')
+        if not parsed.hostname or parsed.username or parsed.password or parsed.fragment or (parsed.scheme!='https' and not (local and parsed.scheme=='http')):
+            raise ValueError('Webhook URL must use HTTPS; HTTP is allowed only for localhost')
+        return value.strip()
+
+def credential_view(row):
+    return {key:getattr(row,key) for key in ('id','name','key_prefix','enabled','expires_at','last_used_at','created_at')}
+
 def get_case(session,id,principal,revision=None):
     case=session.scalar(select(RiskCase).where(RiskCase.id==id).with_for_update())
     if not case or case.organisation_id!=principal.organisation_id:raise HTTPException(404,'case not found')
@@ -135,6 +167,62 @@ def install_operations(app,session_dependency,authenticate):
         result=user_view(session.get(User,request.state.principal.id))
         organisation=session.get(Organisation,request.state.principal.organisation_id)
         result['organisation']={'id':organisation.id,'slug':organisation.slug,'name':organisation.name}
+        return result
+
+    @app.get('/api/integrations',dependencies=auth)
+    def integrations(request:Request,session=dependency):
+        org=request.state.principal.organisation_id
+        keys=list(session.scalars(select(IntegrationCredential).where(
+            IntegrationCredential.organisation_id==org).order_by(IntegrationCredential.created_at.desc())))
+        endpoint=session.scalar(select(WebhookEndpoint).where(WebhookEndpoint.organisation_id==org))
+        return {'api_keys':[credential_view(row) for row in keys],
+            'webhook':{'url':endpoint.url,'enabled':endpoint.enabled,'updated_at':endpoint.updated_at,'has_secret':True} if endpoint else None}
+
+    @app.post('/api/integrations/api-keys',dependencies=auth,status_code=201)
+    def create_api_key(body:ApiKeyInput,request:Request,session=dependency):
+        from .security import hash_api_key
+        org=request.state.principal.organisation_id
+        if session.scalar(select(IntegrationCredential.id).where(
+                IntegrationCredential.organisation_id==org,IntegrationCredential.name==body.name)):
+            raise HTTPException(409,'An API credential with this name already exists')
+        token='rg_live_'+secrets.token_urlsafe(32)
+        row=IntegrationCredential(organisation_id=org,name=body.name,
+            key_prefix=token[:16],key_hash=hash_api_key(token),expires_at=body.expires_at,created_by=request.state.principal.id)
+        session.add(row);session.flush()
+        audit(session,request.state.principal.username,'CREATE_API_CREDENTIAL',row.id,{'name':row.name,'expires_at':body.expires_at.isoformat() if body.expires_at else None})
+        return {**credential_view(row),'api_key':token}
+
+    @app.delete('/api/integrations/api-keys/{id}',dependencies=auth)
+    def revoke_api_key(id:str,request:Request,session=dependency):
+        row=session.get(IntegrationCredential,id)
+        if not row or row.organisation_id!=request.state.principal.organisation_id:raise HTTPException(404,'API credential not found')
+        row.enabled=False
+        audit(session,request.state.principal.username,'REVOKE_API_CREDENTIAL',id,{'name':row.name})
+        return credential_view(row)
+
+    @app.put('/api/integrations/webhook',dependencies=auth)
+    def configure_webhook(body:WebhookInput,request:Request,session=dependency):
+        org=request.state.principal.organisation_id
+        row=session.scalar(select(WebhookEndpoint).where(WebhookEndpoint.organisation_id==org).with_for_update())
+        generated=None
+        def encrypted_new_secret():
+            value='whsec_'+secrets.token_urlsafe(32)
+            try:return value,encrypt_secret(value)
+            except RuntimeError as error:raise HTTPException(503,str(error))
+        if not row:
+            generated,ciphertext=encrypted_new_secret()
+            row=WebhookEndpoint(organisation_id=org,url=body.url,enabled=body.enabled,
+                secret_ciphertext=ciphertext,updated_by=request.state.principal.id)
+            session.add(row)
+        else:
+            row.url,row.enabled,row.updated_at,row.updated_by=body.url,body.enabled,now(),request.state.principal.id
+            if body.rotate_secret:
+                generated,row.secret_ciphertext=encrypted_new_secret()
+        session.flush()
+        audit(session,request.state.principal.username,'CONFIGURE_WEBHOOK',row.id,
+              {'url':body.url,'enabled':body.enabled,'secret_rotated':generated is not None})
+        result={'url':row.url,'enabled':row.enabled,'updated_at':row.updated_at,'has_secret':True}
+        if generated:result['signing_secret']=generated
         return result
 
     @app.get('/api/team',dependencies=auth)

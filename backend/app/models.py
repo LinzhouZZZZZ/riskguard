@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from uuid import uuid4
 from sqlalchemy import (JSON, Boolean, CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint,
-                        Index, Integer, Numeric, String, UniqueConstraint, text)
+                        Index, Integer, Numeric, String, Text, UniqueConstraint, text)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -187,6 +187,26 @@ class UserSession(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey('users.id'), index=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked: Mapped[bool] = mapped_column(Boolean, default=False)
+
+class IntegrationCredential(Record, Base):
+    __tablename__ = 'integration_credentials'
+    name: Mapped[str] = mapped_column(String(100))
+    key_prefix: Mapped[str] = mapped_column(String(20))
+    key_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[str | None] = mapped_column(ForeignKey('users.id'))
+    __table_args__ = (UniqueConstraint('organisation_id','name'),)
+
+class WebhookEndpoint(Record, Base):
+    __tablename__ = 'webhook_endpoints'
+    url: Mapped[str] = mapped_column(String(2048))
+    secret_ciphertext: Mapped[str] = mapped_column(Text)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True),default=now,onupdate=now)
+    updated_by: Mapped[str | None] = mapped_column(ForeignKey('users.id'))
+    __table_args__ = (UniqueConstraint('organisation_id'),)
 
 class CaseActivity(Record, Base):
     __tablename__ = 'case_activities'

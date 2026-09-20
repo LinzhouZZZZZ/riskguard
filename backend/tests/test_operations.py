@@ -3,8 +3,9 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from sqlalchemy import select,func
 from test_pipeline import client,event,submit,TEST_PASSWORD,TEST_HASH
-from app.models import User,UserSession,Event,Decision,RiskCase,BacktestRun,FraudLabel,ActionOutbox,Strategy,now
-from app.security import issue_session
+from app.models import (DEFAULT_ORGANISATION_ID,User,UserSession,Event,Decision,RiskCase,BacktestRun,
+    FraudLabel,ActionOutbox,IntegrationCredential,Strategy,WebhookEndpoint,now)
+from app.security import hash_api_key, issue_session
 
 def operator(client,name,role):
     with client.factory.begin() as s:
@@ -31,7 +32,14 @@ def test_role_boundaries_and_integration_key(client):
     assert client.post('/api/events',json=event(),headers=key).status_code==200
     for url in ['/api/users','/api/console/overview','/api/cases','/api/me']:
         assert client.get(url,headers=key).status_code==403
+    assert client.get('/api/integrations',headers=analyst).status_code==403
     assert client.post('/api/strategies/'+strategy['id']+'/activate',headers=key).status_code==403
+
+def test_revoked_database_credential_cannot_fall_back_to_legacy_environment_key(client):
+    with client.factory.begin() as session:
+        session.add(IntegrationCredential(name='Revoked legacy key',key_prefix='test-key',
+            key_hash=hash_api_key('test-key'),enabled=False))
+    assert client.post('/api/events',json=event('revoked-legacy-key'),headers={'X-API-Key':'test-key'}).status_code==401
 
 def test_account_lifecycle_and_session_revocation(client):
     response=client.post('/api/users',json={'username':'New.User','display_name':'New User','password':TEST_PASSWORD,'role':'ANALYST'})
@@ -195,3 +203,53 @@ def test_delivery_dead_letter_retry_and_monitoring(client,monkeypatch):
     assert monitoring['delivery']['DEAD']==1
     assert monitoring['alerts'][0]['code']=='DELIVERY_DEAD'
     assert client.post('/api/outbox/'+row['id']+'/retry').json()['status']=='PENDING'
+
+def test_per_organisation_api_key_and_encrypted_webhook(client,monkeypatch):
+    monkeypatch.setenv('RISKGUARD_MASTER_KEY','test-master-key-with-at-least-32-characters')
+    created=client.post('/api/integrations/api-keys',json={'name':'Checkout production','expires_at':None})
+    assert created.status_code==201,created.text
+    key=created.json()['api_key'];assert key.startswith('rg_live_')
+    assert client.post('/api/integrations/api-keys',json={'name':'Checkout production'}).status_code==409
+    listing=client.get('/api/integrations').json()
+    assert listing['api_keys'][0]['name']=='Checkout production' and 'api_key' not in listing['api_keys'][0]
+    with client.factory() as session:
+        row=session.get(IntegrationCredential,created.json()['id'])
+        assert row.key_hash!=key and len(row.key_hash)==64
+    headers={'X-API-Key':key}
+    decision=client.post('/api/events',json=event('credential-event'),headers=headers)
+    assert decision.status_code==200,decision.text
+    assert client.get('/api/events',headers=headers).status_code==403
+    invalid=client.put('/api/integrations/webhook',json={'url':'http://example.com/hook','enabled':True})
+    assert invalid.status_code==422
+    configured=client.put('/api/integrations/webhook',json={'url':'https://receiver.example/risk','enabled':True})
+    assert configured.status_code==200,configured.text
+    secret=configured.json()['signing_secret'];assert secret.startswith('whsec_')
+    assert 'signing_secret' not in client.get('/api/integrations').json()['webhook']
+    unchanged=client.put('/api/integrations/webhook',json={'url':'https://receiver.example/new','enabled':True})
+    assert 'signing_secret' not in unchanged.json()
+    rotated=client.put('/api/integrations/webhook',json={'url':'https://receiver.example/new','enabled':True,'rotate_secret':True})
+    rotated_secret=rotated.json()['signing_secret'];assert rotated_secret!=secret
+    with client.factory() as session:
+        endpoint=session.scalar(select(WebhookEndpoint))
+        assert rotated_secret not in endpoint.secret_ciphertext
+    captured=[]
+    class Response:
+        def raise_for_status(self):return None
+    class Receiver:
+        def post(self,url,content,headers):captured.append((url,headers));return Response()
+    from app.outbox import dispatch
+    monkeypatch.setenv('RISKGUARD_WEBHOOK_URL','https://legacy.example/risk')
+    monkeypatch.setenv('RISKGUARD_WEBHOOK_SECRET','legacy-secret')
+    assert client.put('/api/integrations/webhook',json={'url':'https://receiver.example/new','enabled':False}).status_code==200
+    with client.factory.begin() as session:
+        session.info['organisation_id']=DEFAULT_ORGANISATION_ID
+        report=dispatch(session,client=Receiver())
+    assert report['skipped']=='webhook not configured' and captured==[]
+    assert client.put('/api/integrations/webhook',json={'url':'https://receiver.example/new','enabled':True}).status_code==200
+    with client.factory.begin() as session:
+        session.info['organisation_id']=DEFAULT_ORGANISATION_ID
+        report=dispatch(session,client=Receiver())
+    assert report['delivered']>=1 and {item[0] for item in captured}=={'https://receiver.example/new'}
+    assert all(item[1]['X-RiskGuard-Organisation']==DEFAULT_ORGANISATION_ID for item in captured)
+    assert client.delete('/api/integrations/api-keys/'+created.json()['id']).json()['enabled'] is False
+    assert client.post('/api/events',json=event('revoked-key'),headers=headers).status_code==401

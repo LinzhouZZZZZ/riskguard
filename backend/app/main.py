@@ -12,7 +12,7 @@ from .schemas import CustomerIn, EventIn, FxRateIn, ListIn, ResolutionIn, RuleIn
 from .service import audit, decision_view, ingest, lock_pipeline
 from fastapi import Request
 
-app = FastAPI(title='RiskGuard SME Risk Control Platform', version='0.2.2')
+app = FastAPI(title='RiskGuard SME Risk Control Platform', version='0.3.0')
 
 def session_dependency():
     with Session() as session:

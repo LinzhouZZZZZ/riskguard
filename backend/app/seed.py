@@ -18,10 +18,11 @@ def seed(session):
         session.add(Customer(id='demo-customer', country='AU', registered_at=now()-timedelta(days=90)))
     configurations = {
         'PAYMENT_CREATED': [
-            ('R001', 'SCORE', leaf('transaction_amount','>',3000),20,None),
-            ('R002', 'SCORE', leaf('transaction_amount','>',{'feature':'customer_30d_average_amount','multiplier':3}),25,None),
+            ('FX001', 'DECISION', leaf('fx_conversion_status','!=','OK'),0,'REVIEW'),
+            ('R001', 'SCORE', leaf('transaction_amount_base','>',3000),20,None),
+            ('R002', 'SCORE', leaf('transaction_amount_base','>',{'feature':'customer_30d_average_amount_base','multiplier':3}),25,None),
             ('R003', 'SCORE', leaf('transaction_count_10m','>',5),20,None),
-            ('R004', 'SCORE', {'all':[leaf('is_new_device','==',True),leaf('transaction_amount','>',1000)]},20,None),
+            ('R004', 'SCORE', {'all':[leaf('is_new_device','==',True),leaf('transaction_amount_base','>',1000)]},20,None),
             ('R005', 'SCORE', leaf('ip_country_match','==',False),15,None),
         ],
         'LOGIN_ATTEMPT': [

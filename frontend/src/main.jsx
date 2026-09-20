@@ -1,4 +1,4 @@
-import {SessionContext,useSession,roleLabel,UserManagement,CaseWorkflow,Backtesting} from './Operations';
+import {SessionContext,useSession,roleLabel,UserManagement,CaseWorkflow,Backtesting,FxRates} from './Operations';
 import {t, locale, localize, getLanguage, setLanguage} from './i18n';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -31,10 +31,17 @@ const icons = {
 const featureNames = localize({
   transaction_amount: '交易金额',
   transaction_currency: '交易币种',
+  transaction_amount_base: '基准币种金额',
+  base_currency: '基准币种',
+  fx_rate: '事件时点汇率',
+  fx_rate_as_of: '汇率生效时间',
+  fx_rate_source: '汇率来源',
+  fx_conversion_status: '汇率换算状态',
   account_age_days: '账户年龄（天）',
   transaction_count_10m: '10 分钟支付次数',
   transaction_count_24h: '24 小时支付次数',
   customer_30d_average_amount: '30 天平均金额',
+  customer_30d_average_amount_base: '30 天平均金额（基准币种）',
   failed_payment_count_24h: '24 小时支付失败次数',
   failed_login_count_10m: '10 分钟登录失败次数',
   device_account_count: '设备关联账户数',
@@ -47,6 +54,7 @@ const featureNames = localize({
   coupon_claim_count_24h: '24 小时领券次数'
 });
 const ruleNames = localize({
+  FX001: '汇率缺失或过期',
   R001: '高额支付',
   R002: '交易金额异常增长',
   R003: '短时高频支付',
@@ -59,7 +67,7 @@ const ruleNames = localize({
   F001: '连续支付失败',
   P001: '新设备重置密码'
 });
-const navs = localize([['overview', '风险概览', LayoutDashboard], ['events', '事件中心', Activity], ['strategies', '策略管理', Workflow], ['cases', '案件工作台', BriefcaseBusiness], ['backtests', '历史回测', HistoryIcon], ['users', '团队与权限', UserRound], ['audit', '审计日志', ScrollText]]);
+const navs = localize([['overview', '风险概览', LayoutDashboard], ['events', '事件中心', Activity], ['strategies', '策略管理', Workflow], ['fx', '汇率管理', Globe2], ['cases', '案件工作台', BriefcaseBusiness], ['backtests', '历史回测', HistoryIcon], ['users', '团队与权限', UserRound], ['audit', '审计日志', ScrollText]]);
 const statusNames = localize({
   OPEN: '待处理', ASSIGNED:'已分配', IN_REVIEW:'调查中', ESCALATED:'已升级',
   RESOLVED: '已结案',
@@ -311,7 +319,7 @@ function App() {
                 events: t("从业务事件到风险结论，还原每一次决策。"),
                 strategies: t("让风控逻辑可配置、可追溯，也可安全回滚。"),
                 cases: t("聚合风险证据，完成从发现到处置的闭环。"),
-                users:t("让成员各司其职，关键操作可追溯。"), backtests:t("上线之前，先用历史证据检验策略变化。"), audit: t("关键操作完整留痕，让策略和处置有迹可查。")
+                users:t("让成员各司其职，关键操作可追溯。"), fx:t("管理事件时点汇率，让不同币种使用同一风险口径。"), backtests:t("上线之前，先用历史证据检验策略变化。"), audit: t("关键操作完整留痕，让策略和处置有迹可查。")
               }[page]}</p></div><div className="heading-actions"><button className="secondary" onClick={reload}><RefreshCw size={15} />{t("刷新")}</button><button className="primary" onClick={() => setModal({
               type: 'event'
             })}><Plus size={17} />{t("提交测试事件")}</button></div></div>
@@ -325,6 +333,7 @@ function App() {
         })} />}
  {page==='users'&&me.role==='ADMIN'&&<UserManagement api={api} Modal={Modal} refresh={refresh} onChange={reload}/>}
  {page==='backtests'&&<Backtesting api={api} strategies={strategies} refresh={refresh}/>}
+ {page==='fx'&&<FxRates api={api} refresh={refresh}/>}
  {page === 'audit' && <Audit refresh={refresh} />}
  <footer><span><ShieldCheck size={13} />{t("RiskGuard SME · 风险决策与运营平台")}</span><span>{t("可解释决策 · 完整证据 · 审计留痕")}</span></footer></main></div>
  {toast && <div className="toast" role="status"><CheckCircle2 size={18} />{toast}</div>}{loadingDetail && <div className="loading-toast">{t("正在加载决策证据…")}</div>}

@@ -1,8 +1,9 @@
 """Relational records. Published rule/strategy contents are immutable in the API."""
 from datetime import datetime, timezone
+from decimal import Decimal
 from uuid import uuid4
 from sqlalchemy import (JSON, Boolean, CheckConstraint, DateTime, ForeignKey,
-                        Index, Integer, String, UniqueConstraint, text)
+                        Index, Integer, Numeric, String, UniqueConstraint, text)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -129,6 +130,19 @@ class ListEntry(Record, Base):
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     __table_args__ = (UniqueConstraint("entity_type", "value"), CheckConstraint("entity_type IN ('customer','device','ip')"))
+
+class FxRate(Record, Base):
+    __tablename__ = "fx_rates"
+    base_currency: Mapped[str] = mapped_column(String(3))
+    currency: Mapped[str] = mapped_column(String(3))
+    rate: Mapped[Decimal] = mapped_column(Numeric(30, 12))
+    effective_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    source: Mapped[str] = mapped_column(String(80))
+    __table_args__ = (
+        UniqueConstraint("base_currency", "currency", "effective_at"),
+        CheckConstraint("rate > 0"),
+        Index("ix_fx_rate_lookup", "base_currency", "currency", "effective_at"),
+    )
 
 class AuditLog(Record, Base):
     __tablename__ = "audit_logs"

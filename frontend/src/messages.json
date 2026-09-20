@@ -1494,5 +1494,93 @@
   "Too many login attempts. Try again in one minute.": {
     "en": "Too many login attempts. Try again in one minute.",
     "fr": "Trop de tentatives. Réessayez dans une minute."
+  },
+  "基准币种金额": {
+    "en": "Base-currency amount",
+    "fr": "Montant en devise de référence"
+  },
+  "基准币种": {
+    "en": "Base currency",
+    "fr": "Devise de référence"
+  },
+  "事件时点汇率": {
+    "en": "Event-time FX rate",
+    "fr": "Taux de change à la date de l’événement"
+  },
+  "汇率生效时间": {
+    "en": "FX rate effective time",
+    "fr": "Date d’effet du taux"
+  },
+  "汇率来源": {
+    "en": "FX rate source",
+    "fr": "Source du taux de change"
+  },
+  "汇率换算状态": {
+    "en": "FX conversion status",
+    "fr": "État de conversion"
+  },
+  "30 天平均金额（基准币种）": {
+    "en": "30-day average (base currency)",
+    "fr": "Moyenne sur 30 jours (devise de référence)"
+  },
+  "汇率缺失或过期": {
+    "en": "Missing or stale FX rate",
+    "fr": "Taux manquant ou expiré"
+  },
+  "汇率管理": {
+    "en": "FX rates",
+    "fr": "Taux de change"
+  },
+  "管理事件时点汇率，让不同币种使用同一风险口径。": {
+    "en": "Manage event-time FX rates so every currency uses the same risk thresholds.",
+    "fr": "Gérez les taux à la date de l’événement afin d’appliquer le même référentiel de risque à toutes les devises."
+  },
+  "绝对金额规则统一使用 AUD。每次决策保存当时的汇率版本；汇率缺失或过期时自动进入人工复核。": {
+    "en": "Absolute amount rules use AUD. Each decision saves its FX version; missing or stale rates go to manual review.",
+    "fr": "Les règles de montant absolu utilisent l’AUD. Chaque décision conserve son taux ; un taux manquant ou expiré entraîne un examen manuel."
+  },
+  "新增汇率版本": {
+    "en": "Add FX rate version",
+    "fr": "Ajouter une version de taux"
+  },
+  "汇率表示 1 单位原币可兑换的 AUD 金额。已有历史版本不会被覆盖。": {
+    "en": "The rate is the AUD value of one unit of the source currency. Historical versions are never overwritten.",
+    "fr": "Le taux représente la valeur en AUD d’une unité de la devise source. Les versions historiques ne sont jamais écrasées."
+  },
+  "原始币种": {
+    "en": "Source currency",
+    "fr": "Devise source"
+  },
+  "兑换率": {
+    "en": "Exchange rate",
+    "fr": "Taux de change"
+  },
+  "生效时间": {
+    "en": "Effective time",
+    "fr": "Date d’effet"
+  },
+  "来源": {
+    "en": "Source",
+    "fr": "Source"
+  },
+  "保存汇率版本": {
+    "en": "Save FX rate version",
+    "fr": "Enregistrer la version du taux"
+  },
+  "汇率版本记录": {
+    "en": "FX rate history",
+    "fr": "Historique des taux"
+  },
+  "最新生效版本优先，所有历史决策继续使用各自保存的快照。": {
+    "en": "The latest effective version applies; historical decisions keep their saved snapshots.",
+    "fr": "La dernière version en vigueur s’applique ; les décisions historiques conservent leur instantané."
+  },
+  "记录时间": {
+    "en": "Recorded at",
+    "fr": "Enregistré le"
+  },
+  "尚无外币汇率；AUD 使用 1:1 内置换算。": {
+    "en": "No foreign FX rates yet; AUD uses the built-in 1:1 conversion.",
+    "fr": "Aucun taux de devise étrangère ; l’AUD utilise la conversion intégrée 1:1."
   }
 }

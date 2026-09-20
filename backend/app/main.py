@@ -5,10 +5,10 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from .db import Session
 from .engine import validate_condition
-from .features import CATALOG
-from .models import (AuditLog, Customer, Decision, Event, FeatureDefinition, ListEntry,
+from .features import BASE_CURRENCY, CATALOG
+from .models import (AuditLog, Customer, Decision, Event, FeatureDefinition, FxRate, ListEntry,
                      RiskCase, Rule, Strategy, StrategyRule, now)
-from .schemas import CustomerIn, EventIn, ListIn, ResolutionIn, RuleIn, StrategyIn
+from .schemas import CustomerIn, EventIn, FxRateIn, ListIn, ResolutionIn, RuleIn, StrategyIn
 from .service import audit, decision_view, ingest, lock_pipeline
 from fastapi import Request
 
@@ -66,6 +66,22 @@ def event_detail(external_id: str, session=SessionDep):
 @app.get('/api/features', dependencies=AUTH)
 def features(session=SessionDep):
     return list(session.scalars(select(FeatureDefinition)))
+
+@app.get('/api/fx-rates', dependencies=AUTH)
+def fx_rates(limit: int = Query(100, ge=1, le=500), session=SessionDep):
+    return list(session.scalars(select(FxRate).order_by(
+        FxRate.base_currency, FxRate.currency, FxRate.effective_at.desc()).limit(limit)))
+
+@app.post('/api/fx-rates', dependencies=AUTH, status_code=201)
+def fx_rate_create(body: FxRateIn, request: Request, session=SessionDep):
+    if body.base_currency != BASE_CURRENCY:
+        raise HTTPException(422, f'base_currency must be {BASE_CURRENCY}')
+    rate = FxRate(**body.model_dump())
+    session.add(rate)
+    session.flush()
+    audit(session, request.state.principal.username, 'CREATE_FX_RATE', rate.id,
+          {**body.model_dump(mode='json'), 'rate': str(body.rate)})
+    return rate
 
 @app.post('/api/rules', dependencies=AUTH, status_code=201)
 def rule_create(body: RuleIn, request: Request, session=SessionDep):

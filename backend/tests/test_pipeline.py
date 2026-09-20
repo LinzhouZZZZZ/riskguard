@@ -101,6 +101,25 @@ def test_event_time_and_currency(client):
     assert result['features']['customer_30d_average_amount'] is None
     assert result['features']['transaction_count_10m'] == 2
 
+def test_versioned_fx_conversion_and_safe_review(client):
+    timestamp=datetime.now(timezone.utc)-timedelta(minutes=1)
+    response=client.post('/api/fx-rates',json={'base_currency':'AUD','currency':'JPY','rate':'0.0105',
+        'effective_at':(timestamp-timedelta(hours=1)).isoformat(),'source':'TEST_FIXTURE'})
+    assert response.status_code==201,response.text
+    converted=submit(client,event('jpy',timestamp=timestamp.isoformat(),payload={'amount':'3000.00','currency':'JPY'}))
+    assert converted['outcome']=='ALLOW'
+    assert converted['features']['transaction_amount_base']=='31.500000'
+    assert converted['features']['fx_rate_source']=='TEST_FIXTURE'
+    missing=submit(client,event('nzd',timestamp=timestamp.isoformat(),payload={'amount':'10.00','currency':'NZD'}))
+    assert missing['outcome']=='REVIEW' and missing['score']==0
+    assert [x['rule'] for x in missing['evaluations'] if x['matched']]==['FX001']
+
+def test_core_case_pack():
+    from pathlib import Path
+    from app.casepack import run_pack
+    report=run_pack(Path(__file__).resolve().parents[2]/'evaluation'/'core_cases.json')
+    assert report['failed']==0 and report['cases']>=9
+
 def test_full_payment_scenario(client):
     for i in range(5):
         submit(client, event(str(i), payload={'amount':'650.00','currency':'AUD'}))

@@ -21,6 +21,7 @@ def test_role_boundaries_and_integration_key(client):
     assert client.post('/api/rules',json={},headers=analyst).status_code==403
     assert client.post('/api/console/strategies/'+strategy['id']+'/revise',json={},headers=analyst).status_code==403
     assert client.post('/api/backtests',json={},headers=analyst).status_code==403
+    assert client.post('/api/fx-rates',json={},headers=analyst).status_code==403
     assert client.post('/api/strategies/'+strategy['id']+'/activate',headers=manager).status_code==403
     body={k:strategy[k] for k in ['review_threshold','block_threshold']}
     body['rules']=[{k:r[k] for k in ['id','condition','weight','outcome']} for r in strategy['rules']]

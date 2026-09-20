@@ -175,3 +175,19 @@ CREATE TABLE rule_evaluations (
 )
 
 ;
+
+CREATE TABLE fx_rates (
+	base_currency VARCHAR(3) NOT NULL,
+	currency VARCHAR(3) NOT NULL,
+	rate NUMERIC(30, 12) NOT NULL,
+	effective_at TIMESTAMP WITH TIME ZONE NOT NULL,
+	source VARCHAR(80) NOT NULL,
+	id VARCHAR(36) NOT NULL,
+	created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+	PRIMARY KEY (id),
+	UNIQUE (base_currency, currency, effective_at),
+	CHECK (rate > 0)
+)
+
+;
+CREATE INDEX ix_fx_rate_lookup ON fx_rates (base_currency, currency, effective_at);

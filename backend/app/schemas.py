@@ -99,6 +99,20 @@ class ListIn(StrictModel):
             self.value = str(ipaddress.ip_address(self.value))
         return self
 
+class FxRateIn(StrictModel):
+    base_currency: str = Field(pattern=r'^[A-Z]{3}$')
+    currency: str = Field(pattern=r'^[A-Z]{3}$')
+    rate: Decimal = Field(gt=0, max_digits=30, decimal_places=12)
+    effective_at: AwareDatetime
+    source: str = Field(min_length=1, max_length=80)
+
+    @model_validator(mode='after')
+    def normalize_rate(self):
+        if not self.rate.is_finite():
+            raise ValueError('FX rate must be finite')
+        self.effective_at = self.effective_at.astimezone(timezone.utc)
+        return self
+
 class ResolutionIn(StrictModel):
     expected_revision: int | None = Field(default=None, ge=1)
     resolution: Literal['CONFIRMED_FRAUD','FALSE_POSITIVE','APPROVED','BLOCKED']

@@ -52,6 +52,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Migration failed.' }
     & $python -m app.seed
     if ($LASTEXITCODE -ne 0) { throw 'Seed failed.' }
+    & $python -m app.fx_upgrade
+    if ($LASTEXITCODE -ne 0) { throw 'FX strategy upgrade failed.' }
     & $python -m app.bootstrap
     if ($LASTEXITCODE -ne 0) { throw 'Administrator setup failed.' }
     $listening = Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue

@@ -1,0 +1,14 @@
+{
+  "version":"2.0.0",
+  "tasks":[
+    {"label":"RiskGuard: build frontend","type":"shell","command":"npm","args":["run","build"],"options":{"cwd":"${workspaceFolder}/frontend"},"problemMatcher":[]},
+    {"label":"RiskGuard: frontend dev","type":"shell","command":"npm","args":["run","dev"],"options":{"cwd":"${workspaceFolder}/frontend"},"problemMatcher":[]},
+    {"label":"RiskGuard: start native backend","type":"shell","command":"powershell","args":["-ExecutionPolicy","Bypass","-File","scripts/start-native.ps1"],"problemMatcher":[]},
+    {"label":"RiskGuard: stop native backend","type":"shell","command":"powershell","args":["-ExecutionPolicy","Bypass","-File","scripts/stop-native.ps1"],"problemMatcher":[]},
+    {"label":"RiskGuard: deploy locally","type":"shell","command":"powershell","args":["-ExecutionPolicy","Bypass","-File","scripts/start.ps1"],"problemMatcher":[]},
+    {"label":"RiskGuard: stop","type":"shell","command":"docker compose stop","problemMatcher":[]},
+    {"label":"RiskGuard: tests in container","type":"shell","command":"docker compose exec api python -m pytest -q","problemMatcher":[]},
+    {"label":"RiskGuard: logs","type":"shell","command":"docker compose logs -f api","problemMatcher":[]},
+    {"label":"RiskGuard: local tests","type":"shell","command":"${workspaceFolder}/.venv/Scripts/python.exe","args":["-m","pytest","-q"],"options":{"cwd":"${workspaceFolder}/backend"},"problemMatcher":[]}
+  ]
+}

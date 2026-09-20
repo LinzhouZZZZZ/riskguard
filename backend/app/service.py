@@ -1,0 +1,66 @@
+import hashlib
+import json
+from fastapi import HTTPException
+from sqlalchemy import select, text
+from .models import (AuditLog, Customer, Decision, Event, FeatureDefinition, FeatureSnapshot,
+                     RiskCase, Rule, RuleEvaluation, Strategy, StrategyRule)
+from .features import calculate
+from .engine import decide
+
+def lock_pipeline(session):
+    # Correctness-first single-organisation baseline: serialises ingest and publication.
+    # Prevents lost velocity increments across customers sharing devices or IPs.
+    if session.bind.dialect.name == 'postgresql':
+        session.execute(text('SELECT pg_advisory_xact_lock(72490101)'))
+
+def audit(session, actor, action, entity_id, detail):
+    session.add(AuditLog(actor=actor, action=action, entity_id=entity_id, detail=detail))
+
+def decision_view(session, decision):
+    event = session.get(Event, decision.event_id)
+    strategy = session.get(Strategy, decision.strategy_id)
+    snapshot = session.get(FeatureSnapshot, event.id)
+    rows = session.execute(select(RuleEvaluation, Rule).join(Rule, Rule.id == RuleEvaluation.rule_id).where(RuleEvaluation.decision_id == decision.id)).all()
+    case = session.scalar(select(RiskCase).where(RiskCase.decision_id == decision.id))
+    return {'decision_id': decision.id, 'event_id': event.external_id, 'outcome': decision.outcome,
+            'score': decision.score, 'actions': decision.actions, 'reason': decision.reason,
+            'strategy': {'id': strategy.id, 'key': strategy.key, 'version': strategy.version},
+            'features': snapshot.values, 'feature_versions': snapshot.definition_versions,
+            'evaluations': [{'rule': rule.key, 'version': rule.version, 'matched': evaluation.matched,
+                             'evidence': evaluation.evidence} for evaluation, rule in rows],
+            'case_id': case.id if case else None}
+
+def ingest(session, body, actor='gateway'):
+    lock_pipeline(session)
+    fingerprint = hashlib.sha256(json.dumps(body.model_dump(mode='json'), sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
+    existing = session.scalar(select(Event).where(Event.external_id == body.event_id))
+    if existing:
+        if existing.fingerprint != fingerprint:
+            raise HTTPException(409, 'event_id already used with different content')
+        return decision_view(session, session.scalar(select(Decision).where(Decision.event_id == existing.id)))
+    if not session.get(Customer, body.customer_id):
+        raise HTTPException(422, 'customer profile must be registered before event ingestion')
+    strategy = session.scalar(select(Strategy).where(Strategy.event_type == body.event_type, Strategy.status == 'ACTIVE'))
+    if not strategy:
+        raise HTTPException(409, 'no active strategy for event type; event was not accepted')
+    event = Event(external_id=body.event_id, event_type=body.event_type, customer_id=body.customer_id,
+                  occurred_at=body.timestamp, device_id=body.device_id,
+                  ip_address=str(body.ip_address) if body.ip_address else None,
+                  country=body.country, payload=body.payload, fingerprint=fingerprint)
+    session.add(event)
+    session.flush()
+    features = calculate(session, event)
+    versions = {d.name: d.version for d in session.scalars(select(FeatureDefinition))}
+    session.add(FeatureSnapshot(event_id=event.id, values=features, definition_versions=versions))
+    rules = list(session.scalars(select(Rule).join(StrategyRule, StrategyRule.rule_id == Rule.id).where(StrategyRule.strategy_id == strategy.id)))
+    outcome, score, actions, reason, evaluations = decide(rules, features, strategy)
+    decision = Decision(event_id=event.id, strategy_id=strategy.id, outcome=outcome, score=score, actions=actions, reason=reason)
+    session.add(decision)
+    session.flush()
+    for rule, matched, evidence in evaluations:
+        session.add(RuleEvaluation(decision_id=decision.id, rule_id=rule.id, matched=matched, evidence=evidence))
+    if outcome == 'REVIEW':
+        session.add(RiskCase(decision_id=decision.id))
+    audit(session, actor, 'EVALUATE_EVENT', event.id, {'decision_id': decision.id, 'outcome': outcome})
+    session.flush()
+    return decision_view(session, decision)

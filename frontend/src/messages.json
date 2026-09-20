@@ -1,0 +1,1498 @@
+{
+  "放行": {
+    "en": "Allow",
+    "fr": "Autoriser"
+  },
+  "人工复核": {
+    "en": "Review",
+    "fr": "À examiner"
+  },
+  "拦截": {
+    "en": "Block",
+    "fr": "Bloquer"
+  },
+  "安全验证": {
+    "en": "Challenge",
+    "fr": "Vérification"
+  },
+  "二次认证": {
+    "en": "MFA required",
+    "fr": "Authentification renforcée"
+  },
+  "限制操作": {
+    "en": "Limit",
+    "fr": "Limiter"
+  },
+  "支付交易": {
+    "en": "Payments",
+    "fr": "Paiements"
+  },
+  "账户登录": {
+    "en": "Account login",
+    "fr": "Connexion"
+  },
+  "账户注册": {
+    "en": "Registration",
+    "fr": "Inscription"
+  },
+  "支付失败": {
+    "en": "Payment failure",
+    "fr": "Échec de paiement"
+  },
+  "密码重置": {
+    "en": "Password reset",
+    "fr": "Réinitialisation du mot de passe"
+  },
+  "优惠券领取": {
+    "en": "Coupon claim",
+    "fr": "Utilisation de coupons"
+  },
+  "交易金额": {
+    "en": "Transaction amount",
+    "fr": "Montant de la transaction"
+  },
+  "交易币种": {
+    "en": "Currency",
+    "fr": "Devise"
+  },
+  "账户年龄（天）": {
+    "en": "Account age (days)",
+    "fr": "Ancienneté du compte (jours)"
+  },
+  "10 分钟支付次数": {
+    "en": "Payments in 10 min",
+    "fr": "Paiements sur 10 min"
+  },
+  "24 小时支付次数": {
+    "en": "Payments in 24 h",
+    "fr": "Paiements sur 24 h"
+  },
+  "30 天平均金额": {
+    "en": "30-day average amount",
+    "fr": "Montant moyen sur 30 jours"
+  },
+  "24 小时支付失败次数": {
+    "en": "Payment failures in 24 h",
+    "fr": "Échecs de paiement sur 24 h"
+  },
+  "10 分钟登录失败次数": {
+    "en": "Failed logins in 10 min",
+    "fr": "Connexions échouées sur 10 min"
+  },
+  "设备关联账户数": {
+    "en": "Accounts per device",
+    "fr": "Comptes par appareil"
+  },
+  "新设备": {
+    "en": "New device",
+    "fr": "Nouvel appareil"
+  },
+  "地区一致": {
+    "en": "Country matches",
+    "fr": "Pays identique"
+  },
+  "客户黑名单": {
+    "en": "Customer blocklist",
+    "fr": "Liste de blocage clients"
+  },
+  "设备黑名单": {
+    "en": "Device blocklist",
+    "fr": "Liste de blocage appareils"
+  },
+  "IP 黑名单": {
+    "en": "IP blocklist",
+    "fr": "Liste de blocage IP"
+  },
+  "1 小时同 IP 注册数": {
+    "en": "Registrations per IP in 1 h",
+    "fr": "Inscriptions par IP sur 1 h"
+  },
+  "24 小时领券次数": {
+    "en": "Coupon claims in 24 h",
+    "fr": "Coupons utilisés sur 24 h"
+  },
+  "高额支付": {
+    "en": "High-value payment",
+    "fr": "Paiement de montant élevé"
+  },
+  "交易金额异常增长": {
+    "en": "Unusual amount increase",
+    "fr": "Hausse inhabituelle du montant"
+  },
+  "短时高频支付": {
+    "en": "Rapid payment activity",
+    "fr": "Paiements rapprochés"
+  },
+  "新设备高额支付": {
+    "en": "High value on a new device",
+    "fr": "Montant élevé sur un nouvel appareil"
+  },
+  "交易地区不一致": {
+    "en": "Country mismatch",
+    "fr": "Pays différent"
+  },
+  "连续登录失败": {
+    "en": "Repeated login failures",
+    "fr": "Échecs de connexion répétés"
+  },
+  "新设备异地登录": {
+    "en": "New device in a new country",
+    "fr": "Nouvel appareil dans un autre pays"
+  },
+  "同 IP 高频注册": {
+    "en": "High registration velocity",
+    "fr": "Inscriptions fréquentes par IP"
+  },
+  "高频优惠券领取": {
+    "en": "Frequent coupon claims",
+    "fr": "Utilisation fréquente de coupons"
+  },
+  "连续支付失败": {
+    "en": "Repeated payment failures",
+    "fr": "Échecs de paiement répétés"
+  },
+  "新设备重置密码": {
+    "en": "Password reset on a new device",
+    "fr": "Réinitialisation sur un nouvel appareil"
+  },
+  "风险概览": {
+    "en": "Overview",
+    "fr": "Vue d’ensemble"
+  },
+  "事件中心": {
+    "en": "Events",
+    "fr": "Événements"
+  },
+  "策略管理": {
+    "en": "Strategies",
+    "fr": "Stratégies"
+  },
+  "案件工作台": {
+    "en": "Case management",
+    "fr": "Dossiers"
+  },
+  "审计日志": {
+    "en": "Audit log",
+    "fr": "Journal d’audit"
+  },
+  "待处理": {
+    "en": "Open",
+    "fr": "À traiter"
+  },
+  "已结案": {
+    "en": "Resolved",
+    "fr": "Résolu"
+  },
+  "运行中": {
+    "en": "Active",
+    "fr": "Active"
+  },
+  "草稿": {
+    "en": "Draft",
+    "fr": "Brouillon"
+  },
+  "已停用": {
+    "en": "Disabled",
+    "fr": "Désactivée"
+  },
+  "测试中": {
+    "en": "Testing",
+    "fr": "En test"
+  },
+  "已归档": {
+    "en": "Archived",
+    "fr": "Archivée"
+  },
+  "误报 · 正常行为": {
+    "en": "False positive · legitimate activity",
+    "fr": "Faux positif · activité légitime"
+  },
+  "确认欺诈": {
+    "en": "Confirmed fraud",
+    "fr": "Fraude confirmée"
+  },
+  "审核通过": {
+    "en": "Approved",
+    "fr": "Approuvé"
+  },
+  "确认拦截": {
+    "en": "Block confirmed",
+    "fr": "Blocage confirmé"
+  },
+  "客户黑名单拦截": {
+    "en": "Customer blocklist match",
+    "fr": "Client sur liste de blocage"
+  },
+  "设备黑名单拦截": {
+    "en": "Device blocklist match",
+    "fr": "Appareil sur liste de blocage"
+  },
+  "IP 黑名单拦截": {
+    "en": "IP blocklist match",
+    "fr": "IP sur liste de blocage"
+  },
+  "请求失败 ({0})": {
+    "en": "Request failed ({0})",
+    "fr": "Échec de la requête ({0})"
+  },
+  "暂无符合条件的数据": {
+    "en": "No matching records",
+    "fr": "Aucun résultat correspondant"
+  },
+  "调整筛选条件，或提交一条测试事件。": {
+    "en": "Adjust your filters or submit a test event.",
+    "fr": "Modifiez les filtres ou envoyez un événement test."
+  },
+  "共": {
+    "en": "Total",
+    "fr": "Total"
+  },
+  "条记录 · 每页": {
+    "en": "records · per page",
+    "fr": "résultats · par page"
+  },
+  "条": {
+    "en": "rows",
+    "fr": "lignes"
+  },
+  "上一页": {
+    "en": "Previous page",
+    "fr": "Page précédente"
+  },
+  "下一页": {
+    "en": "Next page",
+    "fr": "Page suivante"
+  },
+  "关闭": {
+    "en": "Close",
+    "fr": "Fermer"
+  },
+  "且": {
+    "en": "and",
+    "fr": "et"
+  },
+  "或": {
+    "en": "or",
+    "fr": "ou"
+  },
+  "是": {
+    "en": "Yes",
+    "fr": "Oui"
+  },
+  "否": {
+    "en": "No",
+    "fr": "Non"
+  },
+  "每一次决策，": {
+    "en": "Every decision,",
+    "fr": "Chaque décision,"
+  },
+  "都有据可循。": {
+    "en": "backed by evidence.",
+    "fr": "étayée par des preuves."
+  },
+  "连接业务事件、风险策略与人工调查。": {
+    "en": "Connect business events, risk strategies and investigations.",
+    "fr": "Reliez événements, stratégies de risque et enquêtes."
+  },
+  "让复杂的风险判断，成为清晰的行动。": {
+    "en": "Turn complex risk decisions into clear action.",
+    "fr": "Transformez les risques complexes en actions claires."
+  },
+  "进入风险工作台": {
+    "en": "Enter your risk workspace",
+    "fr": "Accéder à votre espace de risque"
+  },
+  "使用工作空间访问密钥，安全连接本地服务。": {
+    "en": "Securely connect to the local service with your workspace key.",
+    "fr": "Connectez-vous au service local avec votre clé d’accès."
+  },
+  "访问密钥": {
+    "en": "Access key",
+    "fr": "Clé d’accès"
+  },
+  "输入工作空间访问密钥": {
+    "en": "Enter your workspace access key",
+    "fr": "Saisissez votre clé d’accès"
+  },
+  "正在连接…": {
+    "en": "Connecting…",
+    "fr": "Connexion…"
+  },
+  "进入工作台": {
+    "en": "Open workspace",
+    "fr": "Ouvrir l’espace"
+  },
+  "本地开发环境 · 密钥位于项目 .env 文件": {
+    "en": "Local development · find your key in the project .env file",
+    "fr": "Développement local · clé dans le fichier .env du projet"
+  },
+  "会话有效期 8 小时，密钥不会保存在浏览器中。": {
+    "en": "Sessions last 8 hours. Your key is not stored in the browser.",
+    "fr": "Session de 8 heures. La clé n’est pas stockée dans le navigateur."
+  },
+  "正在连接风险工作台…": {
+    "en": "Connecting to your risk workspace…",
+    "fr": "Connexion à votre espace de risque…"
+  },
+  "重新连接": {
+    "en": "Reconnect",
+    "fr": "Réessayer"
+  },
+  "RiskGuard 工作空间": {
+    "en": "RiskGuard workspace",
+    "fr": "Espace RiskGuard"
+  },
+  "SME · 本地环境": {
+    "en": "SME · Local environment",
+    "fr": "PME · Environnement local"
+  },
+  "工作空间": {
+    "en": "Workspace",
+    "fr": "Espace de travail"
+  },
+  "决策服务已连接": {
+    "en": "Decision service connected",
+    "fr": "Service de décision connecté"
+  },
+  "套策略正在保护业务": {
+    "en": "strategies protecting your business",
+    "fr": "stratégies protègent votre activité"
+  },
+  "更新于": {
+    "en": "Updated",
+    "fr": "Mis à jour"
+  },
+  "工作台使用指南": {
+    "en": "Workspace guide",
+    "fr": "Guide de l’espace"
+  },
+  "本地操作员": {
+    "en": "Local operator",
+    "fr": "Opérateur local"
+  },
+  "工作空间访问密钥": {
+    "en": "Workspace access key",
+    "fr": "Clé de l’espace"
+  },
+  "退出工作台": {
+    "en": "Sign out",
+    "fr": "Se déconnecter"
+  },
+  "搜索事件或客户…": {
+    "en": "Search events or customers…",
+    "fr": "Rechercher un événement ou un client…"
+  },
+  "本地开发": {
+    "en": "Local development",
+    "fr": "Développement local"
+  },
+  "待处理案件": {
+    "en": "Open cases",
+    "fr": "Dossiers à traiter"
+  },
+  "洞察业务风险，让每一次决策都有据可循。": {
+    "en": "Understand risk. Make every decision explainable.",
+    "fr": "Comprenez les risques. Justifiez chaque décision."
+  },
+  "从业务事件到风险结论，还原每一次决策。": {
+    "en": "Trace every decision from business event to risk outcome.",
+    "fr": "Retracez chaque décision, de l’événement au résultat."
+  },
+  "让风控逻辑可配置、可追溯，也可安全回滚。": {
+    "en": "Configurable, traceable strategies with safe version rollback.",
+    "fr": "Des stratégies configurables, traçables et réversibles."
+  },
+  "聚合风险证据，完成从发现到处置的闭环。": {
+    "en": "Bring evidence together, from detection to resolution.",
+    "fr": "Rassemblez les preuves, de la détection à la résolution."
+  },
+  "关键操作完整留痕，让策略和处置有迹可查。": {
+    "en": "A complete trail of strategy changes and case resolutions.",
+    "fr": "Un historique complet des stratégies et des résolutions."
+  },
+  "刷新": {
+    "en": "Refresh",
+    "fr": "Actualiser"
+  },
+  "提交测试事件": {
+    "en": "Submit test event",
+    "fr": "Événement test"
+  },
+  "重试": {
+    "en": "Retry",
+    "fr": "Réessayer"
+  },
+  "实时连接 PostgreSQL": {
+    "en": "Connected to PostgreSQL",
+    "fr": "Connecté à PostgreSQL"
+  },
+  "本地演示工作空间 · 示例数据已标记": {
+    "en": "Local demo workspace · sample records are labelled",
+    "fr": "Espace démo local · exemples identifiés"
+  },
+  "指标范围：全部记录": {
+    "en": "Metrics: all records",
+    "fr": "Indicateurs : tous les résultats"
+  },
+  "趋势：近 7 天（UTC）": {
+    "en": "Trend: last 7 days (UTC)",
+    "fr": "Tendance : 7 derniers jours (UTC)"
+  },
+  "累计决策事件": {
+    "en": "Total decisions",
+    "fr": "Décisions cumulées"
+  },
+  "所有接入业务场景": {
+    "en": "Across all business scenarios",
+    "fr": "Tous scénarios confondus"
+  },
+  "风险拦截率": {
+    "en": "Block rate",
+    "fr": "Taux de blocage"
+  },
+  "{0} 次风险已拦截": {
+    "en": "{0} risky events blocked",
+    "fr": "{0} événements à risque bloqués"
+  },
+  "需要人工关注与调查": {
+    "en": "Awaiting human investigation",
+    "fr": "En attente d’examen humain"
+  },
+  "运行中策略": {
+    "en": "Active strategies",
+    "fr": "Stratégies actives"
+  },
+  "覆盖支付、账户与营销场景": {
+    "en": "Payments, accounts and promotions",
+    "fr": "Paiements, comptes et promotions"
+  },
+  "事件与风险趋势": {
+    "en": "Event & risk trends",
+    "fr": "Évolution des événements et risques"
+  },
+  "了解业务流量与风险变化": {
+    "en": "Monitor business activity and risk changes",
+    "fr": "Suivez l’activité et l’évolution des risques"
+  },
+  "近 7 天": {
+    "en": "Last 7 days",
+    "fr": "7 derniers jours"
+  },
+  "决策分布": {
+    "en": "Decision breakdown",
+    "fr": "Répartition des décisions"
+  },
+  "每一个事件，都有明确去向": {
+    "en": "A clear outcome for every event",
+    "fr": "Un résultat clair pour chaque événement"
+  },
+  "最新风险事件": {
+    "en": "Recent risk events",
+    "fr": "Événements récents"
+  },
+  "业务事件与实时决策结果": {
+    "en": "Business events and their risk decisions",
+    "fr": "Événements et décisions de risque"
+  },
+  "全部事件": {
+    "en": "All events",
+    "fr": "Tous les événements"
+  },
+  "关键判断，": {
+    "en": "Critical decisions,",
+    "fr": "Les décisions clés,"
+  },
+  "留给你的专业。": {
+    "en": "powered by your expertise.",
+    "fr": "guidées par votre expertise."
+  },
+  "还有": {
+    "en": "There are",
+    "fr": "Il reste"
+  },
+  "个案件等待调查。查看命中规则与特征证据，完成下一步处置。": {
+    "en": "cases awaiting investigation. Review the rules and evidence to take the next step.",
+    "fr": "dossiers à examiner. Consultez les règles et les preuves pour agir."
+  },
+  "进入案件工作台": {
+    "en": "Open case workspace",
+    "fr": "Ouvrir les dossiers"
+  },
+  "每次处置自动记录审计日志": {
+    "en": "Every resolution is recorded in the audit log",
+    "fr": "Chaque résolution est consignée dans l’audit"
+  },
+  "RiskGuard SME · 风险决策与运营平台": {
+    "en": "RiskGuard SME · Risk operations platform",
+    "fr": "RiskGuard PME · Plateforme de gestion des risques"
+  },
+  "可解释决策 · 完整证据 · 审计留痕": {
+    "en": "Explainable decisions · Complete evidence · Audit trail",
+    "fr": "Décisions explicables · Preuves complètes · Traçabilité"
+  },
+  "正在加载决策证据…": {
+    "en": "Loading decision evidence…",
+    "fr": "Chargement des preuves…"
+  },
+  "事件已完成决策并保存": {
+    "en": "Event evaluated and saved",
+    "fr": "Événement évalué et enregistré"
+  },
+  "让风险判断成为清晰的行动": {
+    "en": "Turn risk decisions into clear action",
+    "fr": "Transformez les décisions en actions claires"
+  },
+  "接入业务事件": {
+    "en": "Ingest a business event",
+    "fr": "Intégrer un événement"
+  },
+  "点击“提交测试事件”，选择支付、登录等场景。每次提交会真实写入本地数据库，测试事件会带有演示标记。": {
+    "en": "Select Submit test event and choose a payment or login scenario. Records are saved in the local database and labelled as demo data.",
+    "fr": "Choisissez Événement test, puis un scénario. Les données sont enregistrées localement et identifiées comme démonstration."
+  },
+  "理解风险决策": {
+    "en": "Understand the decision",
+    "fr": "Comprendre la décision"
+  },
+  "在事件中心点击一行，即可查看特征、命中规则、策略版本和具体比较证据。": {
+    "en": "Select an event to inspect its features, rules, strategy version and comparison evidence.",
+    "fr": "Sélectionnez un événement pour voir les variables, règles, versions et éléments de comparaison."
+  },
+  "完成案件处置": {
+    "en": "Resolve an investigation",
+    "fr": "Résoudre un dossier"
+  },
+  "人工复核事件自动创建案件。填写调查结论与原因后结案，原始决策保持不变。": {
+    "en": "Review decisions create cases automatically. Record your findings and reason to close a case while preserving the original decision.",
+    "fr": "Les décisions à examiner créent un dossier. Enregistrez la conclusion et le motif pour le clore sans modifier la décision initiale."
+  },
+  "迭代风控策略": {
+    "en": "Improve your strategies",
+    "fr": "Améliorer vos stratégies"
+  },
+  "调整阈值或规则会创建草稿版本。检查后再发布；重新发布历史版本即可回滚。": {
+    "en": "Rule and threshold changes create a draft. Review it before publishing. Republish an earlier version to roll back.",
+    "fr": "Les modifications créent un brouillon. Vérifiez-le avant publication. Republiez une version antérieure pour revenir en arrière."
+  },
+  "案件已结案，调查反馈已保存": {
+    "en": "Case resolved. Investigation feedback saved.",
+    "fr": "Dossier résolu. Conclusion enregistrée."
+  },
+  "风险事件（非放行）": {
+    "en": "Risk events (non-allow)",
+    "fr": "Événements à risque (hors autorisation)"
+  },
+  "近7天事件与风险趋势": {
+    "en": "Event and risk trends for the last 7 days",
+    "fr": "Événements et risques sur les 7 derniers jours"
+  },
+  "：全部": {
+    "en": ": total",
+    "fr": " : total"
+  },
+  "，风险": {
+    "en": ", risk",
+    "fr": ", risque"
+  },
+  "累计决策": {
+    "en": "Total decisions",
+    "fr": "Décisions cumulées"
+  },
+  "验证 / 限制": {
+    "en": "Challenge / limit",
+    "fr": "Vérifier / limiter"
+  },
+  "事件 / 客户": {
+    "en": "Event / customer",
+    "fr": "Événement / client"
+  },
+  "业务场景": {
+    "en": "Scenario",
+    "fr": "Scénario"
+  },
+  "风险分": {
+    "en": "Risk score",
+    "fr": "Score de risque"
+  },
+  "决策结果": {
+    "en": "Decision",
+    "fr": "Décision"
+  },
+  "发生时间": {
+    "en": "Event time",
+    "fr": "Date de l’événement"
+  },
+  "演示": {
+    "en": "Demo",
+    "fr": "Démo"
+  },
+  "筛选事件或客户": {
+    "en": "Filter events or customers",
+    "fr": "Filtrer les événements ou clients"
+  },
+  "搜索事件编号或客户 ID": {
+    "en": "Search event or customer ID",
+    "fr": "Rechercher un ID d’événement ou de client"
+  },
+  "搜索": {
+    "en": "Search",
+    "fr": "Rechercher"
+  },
+  "全部业务场景": {
+    "en": "All scenarios",
+    "fr": "Tous les scénarios"
+  },
+  "全部决策结果": {
+    "en": "All decisions",
+    "fr": "Toutes les décisions"
+  },
+  "正在读取事件…": {
+    "en": "Loading events…",
+    "fr": "Chargement des événements…"
+  },
+  "全部案件": {
+    "en": "All cases",
+    "fr": "Tous les dossiers"
+  },
+  "人工复核 · 完整证据链": {
+    "en": "Human review · complete evidence",
+    "fr": "Examen humain · preuves complètes"
+  },
+  "正在读取案件…": {
+    "en": "Loading cases…",
+    "fr": "Chargement des dossiers…"
+  },
+  "关联事件": {
+    "en": "Related event",
+    "fr": "Événement associé"
+  },
+  "客户": {
+    "en": "Customer",
+    "fr": "Client"
+  },
+  "案件状态": {
+    "en": "Case status",
+    "fr": "État du dossier"
+  },
+  "调查结论": {
+    "en": "Investigation outcome",
+    "fr": "Conclusion de l’enquête"
+  },
+  "创建时间": {
+    "en": "Created",
+    "fr": "Création"
+  },
+  "等待调查": {
+    "en": "Awaiting investigation",
+    "fr": "En attente d’examen"
+  },
+  "当前没有待处理的案件": {
+    "en": "No cases to process",
+    "fr": "Aucun dossier à traiter"
+  },
+  "策略按版本发布，历史决策始终保留原始规则证据。": {
+    "en": "Strategies are versioned. Historical decisions retain their original evidence.",
+    "fr": "Les stratégies sont versionnées. Les décisions conservent leurs preuves d’origine."
+  },
+  "全部版本": {
+    "en": "All versions",
+    "fr": "Toutes les versions"
+  },
+  "策略": {
+    "en": " strategy",
+    "fr": " — stratégie"
+  },
+  "条规则": {
+    "en": "rules",
+    "fr": "règles"
+  },
+  "条直接决策": {
+    "en": "direct decisions",
+    "fr": "décisions directes"
+  },
+  "放行 <": {
+    "en": "Allow <",
+    "fr": "Autoriser <"
+  },
+  "复核 ≥": {
+    "en": "Review ≥",
+    "fr": "Examiner ≥"
+  },
+  "拦截 ≥": {
+    "en": "Block ≥",
+    "fr": "Bloquer ≥"
+  },
+  "查看规则与版本": {
+    "en": "View rules & version",
+    "fr": "Voir les règles et la version"
+  },
+  "暂无此状态的策略": {
+    "en": "No strategies with this status",
+    "fr": "Aucune stratégie dans cet état"
+  },
+  "完成风险决策": {
+    "en": "Risk evaluation completed",
+    "fr": "Évaluation du risque terminée"
+  },
+  "创建客户档案": {
+    "en": "Customer profile created",
+    "fr": "Profil client créé"
+  },
+  "创建规则版本": {
+    "en": "Rule version created",
+    "fr": "Version de règle créée"
+  },
+  "创建策略版本": {
+    "en": "Strategy version created",
+    "fr": "Version de stratégie créée"
+  },
+  "发布策略": {
+    "en": "Strategy published",
+    "fr": "Stratégie publiée"
+  },
+  "添加黑名单": {
+    "en": "Blocklist entry added",
+    "fr": "Ajout à la liste de blocage"
+  },
+  "操作记录": {
+    "en": "Activity log",
+    "fr": "Historique des opérations"
+  },
+  "由服务自动记录，工作台不提供修改或删除入口。": {
+    "en": "Recorded automatically. Editing and deletion are not available in the workspace.",
+    "fr": "Enregistrement automatique. La modification et la suppression sont indisponibles."
+  },
+  "只读审计": {
+    "en": "Read-only audit",
+    "fr": "Audit en lecture seule"
+  },
+  "操作": {
+    "en": "Action",
+    "fr": "Opération"
+  },
+  "执行方": {
+    "en": "Actor",
+    "fr": "Auteur"
+  },
+  "对象标识": {
+    "en": "Entity ID",
+    "fr": "Identifiant de l’objet"
+  },
+  "结果 / 详情": {
+    "en": "Result / detail",
+    "fr": "Résultat / détail"
+  },
+  "时间": {
+    "en": "Time",
+    "fr": "Date"
+  },
+  "决策服务": {
+    "en": "Decision service",
+    "fr": "Service de décision"
+  },
+  "工作空间操作员": {
+    "en": "Workspace operator",
+    "fr": "Opérateur de l’espace"
+  },
+  "已记录": {
+    "en": "Recorded",
+    "fr": "Enregistré"
+  },
+  "正在读取操作记录…": {
+    "en": "Loading activity log…",
+    "fr": "Chargement de l’historique…"
+  },
+  "通过真实决策链路验证风险策略": {
+    "en": "Validate a strategy through the real decision pipeline",
+    "fr": "Validez une stratégie avec le moteur de décision réel"
+  },
+  "事件将真实入库，并可能创建复核案件。所有测试事件均标记为「演示」。": {
+    "en": "This event is saved to the database and may create a review case. All test events are labelled Demo.",
+    "fr": "Cet événement est enregistré et peut créer un dossier. Les événements tests portent la mention Démo."
+  },
+  "客户 ID": {
+    "en": "Customer ID",
+    "fr": "ID client"
+  },
+  "设备标识": {
+    "en": "Device ID",
+    "fr": "ID appareil"
+  },
+  "IP 地址": {
+    "en": "IP address",
+    "fr": "Adresse IP"
+  },
+  "所在国家 / 地区": {
+    "en": "Country / region",
+    "fr": "Pays / région"
+  },
+  "澳大利亚 · AU": {
+    "en": "Australia · AU",
+    "fr": "Australie · AU"
+  },
+  "新加坡 · SG": {
+    "en": "Singapore · SG",
+    "fr": "Singapour · SG"
+  },
+  "美国 · US": {
+    "en": "United States · US",
+    "fr": "États-Unis · US"
+  },
+  "中国 · CN": {
+    "en": "China · CN",
+    "fr": "Chine · CN"
+  },
+  "英国 · GB": {
+    "en": "United Kingdom · GB",
+    "fr": "Royaume-Uni · GB"
+  },
+  "币种": {
+    "en": "Currency",
+    "fr": "Devise"
+  },
+  "登录结果": {
+    "en": "Login outcome",
+    "fr": "Résultat de connexion"
+  },
+  "登录成功": {
+    "en": "Successful login",
+    "fr": "Connexion réussie"
+  },
+  "登录失败": {
+    "en": "Failed login",
+    "fr": "Connexion échouée"
+  },
+  "取消": {
+    "en": "Cancel",
+    "fr": "Annuler"
+  },
+  "正在评估…": {
+    "en": "Evaluating…",
+    "fr": "Évaluation…"
+  },
+  "提交并查看决策": {
+    "en": "Submit & view decision",
+    "fr": "Envoyer et voir la décision"
+  },
+  "决策调查详情": {
+    "en": "Decision investigation",
+    "fr": "Analyse de la décision"
+  },
+  "关闭调查详情": {
+    "en": "Close investigation",
+    "fr": "Fermer l’analyse"
+  },
+  "风险分 / 100": {
+    "en": "Risk score / 100",
+    "fr": "Score de risque / 100"
+  },
+  "未提供": {
+    "en": "Not provided",
+    "fr": "Non renseigné"
+  },
+  "IP / 地区": {
+    "en": "IP / country",
+    "fr": "IP / pays"
+  },
+  "事件接入": {
+    "en": "Event received",
+    "fr": "Événement reçu"
+  },
+  "特征计算": {
+    "en": "Features calculated",
+    "fr": "Variables calculées"
+  },
+  "策略 v": {
+    "en": "Strategy v",
+    "fr": "Stratégie v"
+  },
+  "规则证据": {
+    "en": "Rule evidence",
+    "fr": "Preuves des règles"
+  },
+  "命中": {
+    "en": "matched",
+    "fr": "déclenchées"
+  },
+  "特征快照": {
+    "en": "Feature snapshot",
+    "fr": "Instantané des variables"
+  },
+  "已命中": {
+    "en": "Matched",
+    "fr": "Déclenchée"
+  },
+  "未命中": {
+    "en": "Not matched",
+    "fr": "Non déclenchée"
+  },
+  "数据缺失": {
+    "en": "Missing data",
+    "fr": "Données manquantes"
+  },
+  "人工调查": {
+    "en": "Human investigation",
+    "fr": "Examen humain"
+  },
+  "结案于": {
+    "en": "Resolved",
+    "fr": "Résolu le"
+  },
+  "处置依据": {
+    "en": "Resolution reason",
+    "fr": "Motif de résolution"
+  },
+  "说明调查发现、核实过程及处置理由…": {
+    "en": "Describe your findings, verification steps and resolution rationale…",
+    "fr": "Décrivez vos constatations, vos vérifications et le motif de résolution…"
+  },
+  "正在保存…": {
+    "en": "Saving…",
+    "fr": "Enregistrement…"
+  },
+  "提交结论并结案": {
+    "en": "Submit & resolve case",
+    "fr": "Enregistrer et résoudre"
+  },
+  "结论将记录为调查反馈，保留原始风险决策。": {
+    "en": "Your findings are saved as feedback. The original decision is preserved.",
+    "fr": "La conclusion est enregistrée. La décision initiale est conservée."
+  },
+  "证据已随决策保存 · 策略": {
+    "en": "Evidence saved with the decision · strategy",
+    "fr": "Preuves enregistrées avec la décision · stratégie"
+  },
+  "缺失": {
+    "en": "Missing",
+    "fr": "Manquant"
+  },
+  "数据不足": {
+    "en": "Insufficient data",
+    "fr": "Données insuffisantes"
+  },
+  "条件组合": {
+    "en": "Condition group",
+    "fr": "Groupe de conditions"
+  },
+  "同时满足以下条件": {
+    "en": "All conditions must match",
+    "fr": "Toutes les conditions doivent être remplies"
+  },
+  "满足任一条件": {
+    "en": "Any condition may match",
+    "fr": "Au moins une condition doit être remplie"
+  },
+  "风险特征": {
+    "en": "Risk feature",
+    "fr": "Variable de risque"
+  },
+  "比较运算": {
+    "en": "Comparison operator",
+    "fr": "Opérateur de comparaison"
+  },
+  "特征倍数": {
+    "en": "Feature multiplier",
+    "fr": "Multiplicateur de variable"
+  },
+  "条件值": {
+    "en": "Condition value",
+    "fr": "Valeur de condition"
+  },
+  "条件阈值": {
+    "en": "Condition threshold",
+    "fr": "Seuil de condition"
+  },
+  "策略 v{0} 草稿已创建，可检查后发布": {
+    "en": "Strategy v{0} draft created. Review it before publishing.",
+    "fr": "Brouillon v{0} créé. Vérifiez-le avant publication."
+  },
+  "{0}策略": {
+    "en": "{0} strategy",
+    "fr": "Stratégie — {0}"
+  },
+  "版本 v{0} · {1} 条规则 · 历史决策不受编辑影响": {
+    "en": "Version v{0} · {1} rules · Historical decisions are preserved",
+    "fr": "Version v{0} · {1} règles · Décisions historiques conservées"
+  },
+  "调整并创建新版本": {
+    "en": "Edit as a new version",
+    "fr": "Modifier dans une nouvelle version"
+  },
+  "修改会保存为新的草稿，当前运行版本保持不变。": {
+    "en": "Changes are saved as a new draft. The active version stays unchanged.",
+    "fr": "Les modifications créent un brouillon. La version active reste inchangée."
+  },
+  "人工复核阈值": {
+    "en": "Review threshold",
+    "fr": "Seuil d’examen"
+  },
+  "风险拦截阈值": {
+    "en": "Block threshold",
+    "fr": "Seuil de blocage"
+  },
+  "直接决策规则优先于评分阈值。": {
+    "en": "Direct decisions take priority over score thresholds.",
+    "fr": "Les décisions directes priment sur le score."
+  },
+  "黑名单命中可直接拦截。": {
+    "en": "A blocklist match can block an event immediately.",
+    "fr": "Une correspondance à la liste peut bloquer immédiatement."
+  },
+  "策略规则": {
+    "en": "Strategy rules",
+    "fr": "Règles de la stratégie"
+  },
+  "评分": {
+    "en": "Score",
+    "fr": "Score"
+  },
+  "动作": {
+    "en": "Action",
+    "fr": "Action"
+  },
+  "决策": {
+    "en": "Decision",
+    "fr": "Décision"
+  },
+  "+{0} 分": {
+    "en": "+{0} points",
+    "fr": "+{0} points"
+  },
+  "收起": {
+    "en": "Collapse",
+    "fr": "Réduire"
+  },
+  "调整": {
+    "en": "Edit",
+    "fr": "Modifier"
+  },
+  "风险权重": {
+    "en": "Risk weight",
+    "fr": "Poids du risque"
+  },
+  "命中动作": {
+    "en": "Matched action",
+    "fr": "Action à déclencher"
+  },
+  "保存为新版本草稿": {
+    "en": "Save as a new draft",
+    "fr": "Enregistrer un brouillon"
+  },
+  "策略 v{0} 已发布": {
+    "en": "Strategy v{0} published",
+    "fr": "Stratégie v{0} publiée"
+  },
+  "发布此版本": {
+    "en": "Publish this version",
+    "fr": "Publier cette version"
+  },
+  "发布后，此业务场景的新事件将使用本版本；当前运行版本将自动停用。": {
+    "en": "New events will use this version after publication. The currently active version will be disabled.",
+    "fr": "Les nouveaux événements utiliseront cette version. La version active actuelle sera désactivée."
+  },
+  "共 {0} 条记录 · 每页 {1} 条": {
+    "en": "Total {0} records · {1} per page",
+    "fr": "{0} résultats · {1} par page"
+  },
+  "{0} 套策略正在保护业务": {
+    "en": "{0} strategies protecting your business",
+    "fr": "{0} stratégies protègent votre activité"
+  },
+  "还有 {0} 个案件等待调查。查看命中规则与特征证据，完成下一步处置。": {
+    "en": "{0} cases await investigation. Review the rules and evidence to take the next step.",
+    "fr": "{0} dossiers sont à examiner. Consultez les règles et les preuves pour agir."
+  },
+  "访问密钥不正确": {
+    "en": "Incorrect access key",
+    "fr": "Clé d’accès incorrecte"
+  },
+  "策略不存在": {
+    "en": "Strategy not found",
+    "fr": "Stratégie introuvable"
+  },
+  "拦截阈值必须大于复核阈值": {
+    "en": "The block threshold must exceed the review threshold",
+    "fr": "Le seuil de blocage doit dépasser le seuil d’examen"
+  },
+  "规则集合必须与原策略一致": {
+    "en": "The rule set must match the source strategy",
+    "fr": "Les règles doivent correspondre à la stratégie source"
+  },
+  "case already resolved": {
+    "en": "This case is already resolved",
+    "fr": "Ce dossier est déjà résolu"
+  },
+  "customer profile must be registered before event ingestion": {
+    "en": "Register this customer before submitting an event",
+    "fr": "Enregistrez ce client avant d’envoyer un événement"
+  },
+  "invalid API credential": {
+    "en": "Your session has expired. Please sign in again.",
+    "fr": "Votre session a expiré. Veuillez vous reconnecter."
+  },
+  "no active strategy for event type; event was not accepted": {
+    "en": "No active strategy exists for this scenario. Event not accepted.",
+    "fr": "Aucune stratégie active pour ce scénario. Événement non accepté."
+  },
+  "event_id already used with different content": {
+    "en": "This event ID already exists with different data",
+    "fr": "Cet identifiant existe avec des données différentes"
+  },
+  "duplicate record or database constraint violation": {
+    "en": "A duplicate or invalid record was detected",
+    "fr": "Un doublon ou un enregistrement invalide a été détecté"
+  },
+  "API credential not configured": {
+    "en": "The workspace access key has not been configured",
+    "fr": "La clé d’accès de l’espace n’est pas configurée"
+  },
+  "{0} 条规则": {
+    "en": "{0} rules",
+    "fr": "{0} règles"
+  },
+  "{0} 条直接决策": {
+    "en": "{0} direct decisions",
+    "fr": "{0} décisions directes"
+  },
+  "{0} 条命中": {
+    "en": "{0} matched",
+    "fr": "{0} déclenchées"
+  },
+  "上线之前，先用历史证据检验策略变化。": {
+    "en": "Test strategy changes against historical evidence before publishing.",
+    "fr": "Testez les changements de stratégie sur les données historiques avant publication."
+  },
+  "优先级": {
+    "en": "Priority",
+    "fr": "Priorité"
+  },
+  "会话有效期 8 小时，管理员可随时撤销。": {
+    "en": "Sessions last 8 hours and can be revoked by an administrator.",
+    "fr": "Les sessions durent 8 heures et peuvent être révoquées par un administrateur."
+  },
+  "你可以查看证据，但只有负责人或经理可以修改此案件。": {
+    "en": "You can view evidence. Only the assignee or a manager can update this case.",
+    "fr": "Vous pouvez consulter les preuves. Seul le responsable ou un gestionnaire peut modifier ce dossier."
+  },
+  "使用个人账号登录，所有操作记录到具体成员。": {
+    "en": "Sign in with your account. Every action is attributed to its operator.",
+    "fr": "Connectez-vous avec votre compte. Chaque action est attribuée à son auteur."
+  },
+  "使用事件当时保存的特征快照重新评估候选策略，与原始决策比较。不会修改历史决策、创建案件或触发业务动作。": {
+    "en": "Evaluate the candidate strategy using the feature snapshots saved with each event. Compare with original decisions without changing history, creating cases or triggering business actions.",
+    "fr": "Évaluez la stratégie candidate avec les instantanés enregistrés pour chaque événement. Comparez les décisions sans modifier l’historique, créer de dossiers ni déclencher d’actions métier."
+  },
+  "保存操作": {
+    "en": "Save action",
+    "fr": "Enregistrer l’action"
+  },
+  "修订版本": {
+    "en": "Revision",
+    "fr": "Révision"
+  },
+  "候选决策": {
+    "en": "Candidate decision",
+    "fr": "Décision candidate"
+  },
+  "候选策略": {
+    "en": "Candidate strategy",
+    "fr": "Stratégie candidate"
+  },
+  "停用账号": {
+    "en": "Disable account",
+    "fr": "Désactiver le compte"
+  },
+  "决策变化": {
+    "en": "Changed decisions",
+    "fr": "Décisions modifiées"
+  },
+  "分配案件": {
+    "en": "Assign case",
+    "fr": "Attribuer le dossier"
+  },
+  "创建账号": {
+    "en": "Create account",
+    "fr": "Créer un compte"
+  },
+  "初始密码": {
+    "en": "Initial password",
+    "fr": "Mot de passe initial"
+  },
+  "升级案件": {
+    "en": "Escalate case",
+    "fr": "Transmettre le dossier"
+  },
+  "升级给经理": {
+    "en": "Escalate to manager",
+    "fr": "Transmettre au gestionnaire"
+  },
+  "历史原始决策与候选策略比较": {
+    "en": "Original decisions compared with the candidate strategy",
+    "fr": "Comparaison des décisions originales avec la stratégie candidate"
+  },
+  "历史回测": {
+    "en": "Historical backtesting",
+    "fr": "Tests historiques"
+  },
+  "历史运行记录": {
+    "en": "Previous runs",
+    "fr": "Exécutions précédentes"
+  },
+  "原始决策": {
+    "en": "Original decision",
+    "fr": "Décision originale"
+  },
+  "变化": {
+    "en": "Change",
+    "fr": "Variation"
+  },
+  "变化率": {
+    "en": "Change rate",
+    "fr": "Taux de variation"
+  },
+  "启用": {
+    "en": "Enabled",
+    "fr": "Activé"
+  },
+  "启用账号": {
+    "en": "Enable account",
+    "fr": "Activer le compte"
+  },
+  "命中规则": {
+    "en": "Matched rules",
+    "fr": "Règles déclenchées"
+  },
+  "回测结果": {
+    "en": "Backtest results",
+    "fr": "Résultats du test"
+  },
+  "团队与权限": {
+    "en": "Team & permissions",
+    "fr": "Équipe et autorisations"
+  },
+  "团队成员": {
+    "en": "Team members",
+    "fr": "Membres de l’équipe"
+  },
+  "密码": {
+    "en": "Password",
+    "fr": "Mot de passe"
+  },
+  "密码至少 12 位，仅保存 Argon2id 哈希": {
+    "en": "Use at least 12 characters. Passwords are stored securely.",
+    "fr": "Utilisez au moins 12 caractères. Les mots de passe sont stockés de façon sécurisée."
+  },
+  "尚未运行回测": {
+    "en": "No backtests yet",
+    "fr": "Aucun test effectué"
+  },
+  "已关闭": {
+    "en": "Closed",
+    "fr": "Fermé"
+  },
+  "已分配": {
+    "en": "Assigned",
+    "fr": "Attribué"
+  },
+  "已升级": {
+    "en": "Escalated",
+    "fr": "Transmis"
+  },
+  "开始日期": {
+    "en": "Start date",
+    "fr": "Date de début"
+  },
+  "开始调查": {
+    "en": "Start investigation",
+    "fr": "Commencer l’enquête"
+  },
+  "当前账号": {
+    "en": "You",
+    "fr": "Vous"
+  },
+  "成员": {
+    "en": "Member",
+    "fr": "Membre"
+  },
+  "按 UTC 日期选择样本，结束日期不包含在范围内；最多 2,000 条事件。": {
+    "en": "Select UTC dates. The end date is excluded. Maximum 2,000 events.",
+    "fr": "Sélectionnez les dates UTC. La date de fin est exclue. Maximum : 2 000 événements."
+  },
+  "撤销会话": {
+    "en": "Revoke sessions",
+    "fr": "Révoquer les sessions"
+  },
+  "显示名称": {
+    "en": "Display name",
+    "fr": "Nom affiché"
+  },
+  "普通": {
+    "en": "Normal",
+    "fr": "Normale"
+  },
+  "最近 20 次": {
+    "en": "Latest 20 runs",
+    "fr": "20 dernières exécutions"
+  },
+  "未分配": {
+    "en": "Unassigned",
+    "fr": "Non attribué"
+  },
+  "案件创建": {
+    "en": "Case created",
+    "fr": "Dossier créé"
+  },
+  "案件已更新": {
+    "en": "Case updated",
+    "fr": "Dossier mis à jour"
+  },
+  "案件时间线": {
+    "en": "Case timeline",
+    "fr": "Historique du dossier"
+  },
+  "正在回测…": {
+    "en": "Running backtest…",
+    "fr": "Test en cours…"
+  },
+  "特征快照回放": {
+    "en": "Feature snapshot replay",
+    "fr": "Relecture des instantanés"
+  },
+  "状态": {
+    "en": "Status",
+    "fr": "Statut"
+  },
+  "独立账号、最小权限、可撤销的登录会话": {
+    "en": "Individual accounts, role permissions and revocable sessions",
+    "fr": "Comptes individuels, autorisations par rôle et sessions révocables"
+  },
+  "用户名": {
+    "en": "Username",
+    "fr": "Nom d’utilisateur"
+  },
+  "登录会话已撤销": {
+    "en": "Sessions revoked",
+    "fr": "Sessions révoquées"
+  },
+  "管理员": {
+    "en": "Administrator",
+    "fr": "Administrateur"
+  },
+  "管理员管理账号与发布策略；经理编辑策略并分配案件；调查员处理自己负责的案件。": {
+    "en": "Administrators manage accounts and publish strategies. Managers edit strategies and assign cases. Investigators work on their assigned cases.",
+    "fr": "Les administrateurs gèrent les comptes et publient les stratégies. Les gestionnaires modifient les stratégies et attribuent les dossiers. Les enquêteurs traitent leurs dossiers."
+  },
+  "结束日期": {
+    "en": "End date",
+    "fr": "Date de fin"
+  },
+  "角色": {
+    "en": "Role",
+    "fr": "Rôle"
+  },
+  "让成员各司其职，关键操作可追溯。": {
+    "en": "Give each member the right access and trace every key action.",
+    "fr": "Attribuez les accès adaptés et suivez chaque action importante."
+  },
+  "评估事件": {
+    "en": "Evaluated events",
+    "fr": "Événements évalués"
+  },
+  "调查中": {
+    "en": "Under investigation",
+    "fr": "En cours d’enquête"
+  },
+  "调查员": {
+    "en": "Investigator",
+    "fr": "Enquêteur"
+  },
+  "调查记录与理由": {
+    "en": "Investigation notes and reason",
+    "fr": "Notes d’enquête et motif"
+  },
+  "调查评论": {
+    "en": "Investigation comment",
+    "fr": "Commentaire d’enquête"
+  },
+  "负责人": {
+    "en": "Assignee",
+    "fr": "Responsable"
+  },
+  "运行回测": {
+    "en": "Run backtest",
+    "fr": "Lancer le test"
+  },
+  "这不是模型准确率评估；回测使用已保存的在线特征，不重新计算历史名单或未来数据。": {
+    "en": "This does not measure model accuracy. Backtests use saved online features without recomputing historical lists or using future data.",
+    "fr": "Ce test ne mesure pas la précision d’un modèle. Il utilise les variables enregistrées sans recalculer les listes historiques ni utiliser de données futures."
+  },
+  "选择团队成员": {
+    "en": "Select a team member",
+    "fr": "Choisir un membre"
+  },
+  "选择策略版本": {
+    "en": "Select a strategy version",
+    "fr": "Choisir une version de stratégie"
+  },
+  "风控经理": {
+    "en": "Risk manager",
+    "fr": "Gestionnaire des risques"
+  },
+  "首次登录：管理员凭据位于项目 .env 文件": {
+    "en": "First sign-in: administrator credentials are in the project .env file.",
+    "fr": "Première connexion : les identifiants administrateur sont dans le fichier .env du projet."
+  },
+  "高": {
+    "en": "High",
+    "fr": "Haute"
+  },
+  "{0} 条记录": {
+    "en": "{0} records",
+    "fr": "{0} enregistrements"
+  },
+  "账号已更新，原有会话已撤销": {
+    "en": "Account updated and existing sessions revoked",
+    "fr": "Compte mis à jour et sessions existantes révoquées"
+  },
+  "账号已创建": {
+    "en": "Account created",
+    "fr": "Compte créé"
+  },
+  "我的案件": {
+    "en": "My cases",
+    "fr": "Mes dossiers"
+  },
+  "全部负责人": {
+    "en": "All assignees",
+    "fr": "Tous les responsables"
+  },
+  "Invalid username or password": {
+    "en": "Invalid username or password",
+    "fr": "Identifiants incorrects"
+  },
+  "Permission denied": {
+    "en": "Permission denied",
+    "fr": "Accès refusé"
+  },
+  "Case changed. Refresh before continuing.": {
+    "en": "Case changed. Refresh before continuing.",
+    "fr": "Le dossier a changé. Actualisez avant de continuer."
+  },
+  "No matching historical events in this time window": {
+    "en": "No matching historical events in this time window",
+    "fr": "Aucun événement correspondant dans cette période"
+  },
+  "Too many events. Choose a smaller time window (maximum 2000).": {
+    "en": "Too many events. Choose a smaller time window (maximum 2,000).",
+    "fr": "Trop d’événements. Réduisez la période (maximum 2 000)."
+  },
+  "Only the assigned investigator can change this case": {
+    "en": "Only the assigned investigator can change this case",
+    "fr": "Seul l’enquêteur responsable peut modifier ce dossier"
+  },
+  "Too many login attempts. Try again in one minute.": {
+    "en": "Too many login attempts. Try again in one minute.",
+    "fr": "Trop de tentatives. Réessayez dans une minute."
+  }
+}

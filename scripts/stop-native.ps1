@@ -2,6 +2,15 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $runtime = Join-Path $projectRoot 'work'
 $pidFile = Join-Path $runtime 'api.pid'
+foreach ($name in @('outbox.pid')) {
+    $workerFile = Join-Path $runtime $name
+    if (Test-Path $workerFile) {
+        $workerPid = [int](Get-Content $workerFile)
+        $worker = Get-CimInstance Win32_Process -Filter "ProcessId = $workerPid"
+        if ($worker -and $worker.ExecutablePath.StartsWith($projectRoot, [StringComparison]::OrdinalIgnoreCase)) { Stop-Process -Id $workerPid }
+        Remove-Item -LiteralPath $workerFile -ErrorAction SilentlyContinue
+    }
+}
 if (Test-Path $pidFile) {
     $apiPid = [int](Get-Content $pidFile)
     $process = Get-CimInstance Win32_Process -Filter "ProcessId = $apiPid"

@@ -1,11 +1,14 @@
 """Operator administration, investigation workflow and snapshot backtesting."""
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timezone
+from decimal import Decimal
+import os
 from typing import Literal
 from fastapi import Depends, HTTPException, Request, Query
 from pydantic import BaseModel, ConfigDict, Field, AwareDatetime, field_validator, model_validator
 from sqlalchemy import select, func
-from .models import User, UserSession, RiskCase, CaseActivity, BacktestRun, Strategy, StrategyRule, Rule, Event, Decision, FeatureSnapshot, now
+from .models import (ActionOutbox, User, UserSession, RiskCase, CaseActivity, BacktestRun, Strategy,
+    StrategyRule, Rule, Event, Decision, FeatureSnapshot, FraudLabel, now)
 from .security import enforce, hash_password, user_view
 from .service import audit, lock_pipeline
 from .engine import decide
@@ -52,6 +55,30 @@ class BacktestInput(Input):
         if self.start_at>=self.end_at:raise ValueError('End time must be after start time')
         return self
 
+class ApprovalNote(Input):
+    reason: str=Field(min_length=3,max_length=1000)
+    @field_validator('reason')
+    @classmethod
+    def nonblank(cls,value):
+        if not value.strip():raise ValueError('A reason is required')
+        return value.strip()
+
+class LabelInput(Input):
+    label: Literal['FRAUD','LEGITIMATE']
+    source: Literal['CHARGEBACK','CUSTOMER_REPORT','MANUAL','IMPORT']='MANUAL'
+    observed_at: AwareDatetime
+    loss_amount_base: Decimal | None=Field(default=None,ge=0,max_digits=30,decimal_places=6)
+    reason: str=Field(min_length=3,max_length=2000)
+    @field_validator('reason')
+    @classmethod
+    def label_reason(cls,value):
+        if not value.strip():raise ValueError('A reason is required')
+        return value.strip()
+    @model_validator(mode='after')
+    def valid_time(self):
+        if self.observed_at.astimezone(timezone.utc)>now():raise ValueError('Label observation time cannot be in the future')
+        return self
+
 def get_case(session,id,principal,revision=None):
     case=session.scalar(select(RiskCase).where(RiskCase.id==id).with_for_update())
     if not case:raise HTTPException(404,'case not found')
@@ -74,6 +101,14 @@ def resolve_case(session,id,body,principal):
     can_work(principal,case)
     previous=case.status
     case.status,case.resolution,case.reason,case.resolved_at='RESOLVED',body.resolution,body.reason,now()
+    decision=session.get(Decision,case.decision_id)
+    label='FRAUD' if body.resolution in ('CONFIRMED_FRAUD','BLOCKED') else 'LEGITIMATE'
+    record=session.scalar(select(FraudLabel).where(FraudLabel.event_id==decision.event_id))
+    if not record:
+        record=FraudLabel(event_id=decision.event_id,label=label,source='CASE',observed_at=now(),actor_id=principal.id,reason=body.reason)
+        session.add(record)
+    else:
+        record.label,record.source,record.observed_at,record.actor_id,record.reason=label,'CASE',now(),principal.id,body.reason
     case_log(session,case,principal,'RESOLVE_CASE',{'previous_status':previous,'resolution':body.resolution,'reason':body.reason})
     return case
 
@@ -183,6 +218,82 @@ def install_operations(app,session_dependency,authenticate):
         run=session.get(BacktestRun,id)
         if not run:raise HTTPException(404,'Backtest not found')
         return run
+
+    @app.post('/api/strategies/{id}/request-approval',dependencies=auth)
+    def request_approval(id:str,body:ApprovalNote,request:Request,session=dependency):
+        lock_pipeline(session);strategy=session.get(Strategy,id)
+        if not strategy:raise HTTPException(404,'strategy not found')
+        if strategy.status!='DRAFT':raise HTTPException(409,'Only a draft strategy can be submitted for approval')
+        latest=session.scalar(select(BacktestRun).where(BacktestRun.strategy_id==id).order_by(BacktestRun.created_at.desc()).limit(1))
+        minimum=int(os.getenv('RISKGUARD_MIN_BACKTEST_EVENTS','1'))
+        if not latest or latest.result.get('total',0)<minimum:
+            raise HTTPException(409,f'Run a backtest with at least {minimum} matching events before approval')
+        change_rate=latest.result.get('changed',0)/latest.result['total']
+        maximum=float(os.getenv('RISKGUARD_MAX_BACKTEST_CHANGE_RATE','0.5'))
+        if change_rate>maximum:
+            raise HTTPException(409,f'Backtest decision change rate {change_rate:.1%} exceeds release limit {maximum:.1%}')
+        strategy.status,strategy.requested_by,strategy.requested_at='APPROVAL_PENDING',request.state.principal.id,now()
+        strategy.approval_note=body.reason
+        audit(session,request.state.principal.username,'REQUEST_STRATEGY_APPROVAL',id,
+              {'reason':body.reason,'backtest_id':latest.id,'events':latest.result['total'],'change_rate':change_rate})
+        return strategy
+
+    @app.post('/api/strategies/{id}/approve',dependencies=auth)
+    def approve(id:str,body:ApprovalNote,request:Request,session=dependency):
+        enforce(request.state.principal,'ADMIN');lock_pipeline(session);strategy=session.get(Strategy,id)
+        if not strategy:raise HTTPException(404,'strategy not found')
+        if strategy.status!='APPROVAL_PENDING':raise HTTPException(409,'Strategy is not awaiting approval')
+        if strategy.requested_by==request.state.principal.id:raise HTTPException(409,'Requester and approver must be different people')
+        strategy.status,strategy.approved_by,strategy.approved_at='APPROVED',request.state.principal.id,now()
+        strategy.approval_note=(strategy.approval_note or '')+'\nApproval: '+body.reason
+        audit(session,request.state.principal.username,'APPROVE_STRATEGY',id,{'reason':body.reason})
+        return strategy
+
+    @app.post('/api/events/{external_id}/label',dependencies=auth)
+    def label_event(external_id:str,body:LabelInput,request:Request,session=dependency):
+        enforce(request.state.principal,'ADMIN','MANAGER')
+        event=session.scalar(select(Event).where(Event.external_id==external_id))
+        if not event:raise HTTPException(404,'event not found')
+        record=session.scalar(select(FraudLabel).where(FraudLabel.event_id==event.id))
+        values=dict(label=body.label,source=body.source,observed_at=body.observed_at.astimezone(timezone.utc),
+                    actor_id=request.state.principal.id,loss_amount_base=body.loss_amount_base,reason=body.reason)
+        if record:
+            for key,value in values.items():setattr(record,key,value)
+        else:
+            record=FraudLabel(event_id=event.id,**values);session.add(record)
+        session.flush();audit(session,request.state.principal.username,'LABEL_EVENT',event.id,
+                              {'label':body.label,'source':body.source,'observed_at':body.observed_at.isoformat()})
+        return record
+
+    @app.get('/api/labels/metrics',dependencies=auth)
+    def label_metrics(session=dependency):
+        rows=session.execute(select(FraudLabel,Decision).join(Decision,Decision.event_id==FraudLabel.event_id)).all()
+        fraud=[d for label,d in rows if label.label=='FRAUD'];legit=[d for label,d in rows if label.label=='LEGITIMATE']
+        high=lambda d:d.outcome in ('REVIEW','BLOCK')
+        captured=sum(high(d) for d in fraud);false_positive=sum(high(d) for d in legit)
+        high_total=captured+false_positive
+        loss=sum((label.loss_amount_base or Decimal('0')) for label,_ in rows if label.label=='FRAUD')
+        return {'labelled':len(rows),'fraud':len(fraud),'legitimate':len(legit),'captured_fraud':captured,
+            'false_positive_high_risk':false_positive,'recall':captured/len(fraud) if fraud else None,
+            'precision':captured/high_total if high_total else None,'confirmed_loss_base':str(loss)}
+
+    @app.get('/api/outbox',dependencies=auth)
+    def outbox(limit:int=Query(100,ge=1,le=500),session=dependency):
+        return list(session.scalars(select(ActionOutbox).order_by(ActionOutbox.created_at.desc()).limit(limit)))
+
+    @app.post('/api/outbox/dispatch',dependencies=auth)
+    def dispatch_outbox(request:Request,session=dependency):
+        enforce(request.state.principal,'ADMIN','MANAGER')
+        from .outbox import dispatch
+        result=dispatch(session);audit(session,request.state.principal.username,'DISPATCH_OUTBOX','batch',result);return result
+
+    @app.post('/api/outbox/{id}/retry',dependencies=auth)
+    def retry_outbox(id:str,request:Request,session=dependency):
+        enforce(request.state.principal,'ADMIN','MANAGER');row=session.get(ActionOutbox,id)
+        if not row:raise HTTPException(404,'outbox message not found')
+        if row.status=='DELIVERED':raise HTTPException(409,'delivered message cannot be retried')
+        row.status,row.next_attempt_at='PENDING',now();audit(session,request.state.principal.username,'RETRY_OUTBOX',id,{})
+        return row
 
     @app.post('/api/backtests',dependencies=auth,status_code=201)
     def backtest(body:BacktestInput,request:Request,session=dependency):

@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from sqlalchemy import select,func
 from test_pipeline import client,event,submit,TEST_PASSWORD,TEST_HASH
-from app.models import User,UserSession,Event,Decision,RiskCase,BacktestRun,now
+from app.models import User,UserSession,Event,Decision,RiskCase,BacktestRun,FraudLabel,ActionOutbox,Strategy,now
 from app.security import issue_session
 
 def operator(client,name,role):
@@ -86,6 +86,10 @@ def test_case_assignment_investigation_escalation_and_feedback(client):
     assert [h['username'] for h in case['history']]==['analyst']*4+['manager']
     assert case['decision']['outcome']=='REVIEW'
     assert client.get('/api/console/overview').json()['pending_cases']==0
+    metrics=client.get('/api/labels/metrics').json()
+    assert metrics['labelled']==1 and metrics['legitimate']==1 and metrics['false_positive_high_risk']==1
+    with client.factory() as session:
+        assert session.scalar(select(FraudLabel)).source=='CASE'
 
 def test_parallel_case_claims_only_one_wins(client):
     if client.dialect!='postgresql':pytest.skip('PostgreSQL row lock semantics')
@@ -125,3 +129,44 @@ def test_backtesting_saved_features_and_no_business_side_effects(client):
     assert client.post('/api/backtests',json=payload).status_code==422
     payload['end_at']=(now()+timedelta(days=2)).isoformat()
     assert client.post('/api/backtests',json=payload).status_code==422
+
+def test_two_person_strategy_approval_requires_backtest(client):
+    _,manager=operator(client,'approver-requester','MANAGER')
+    submit(client,event('approval-sample'))
+    source=next(s for s in client.get('/api/console/strategies').json() if s['event_type']=='PAYMENT_CREATED' and s['status']=='ACTIVE')
+    body={k:source[k] for k in ['review_threshold','block_threshold']}
+    body['rules']=[{k:r[k] for k in ['id','condition','weight','outcome']} for r in source['rules']]
+    draft=client.post('/api/console/strategies/'+source['id']+'/revise',json=body,headers=manager).json()
+    note={'reason':'Reviewed expected impact and control evidence'}
+    assert client.post('/api/strategies/'+draft['id']+'/request-approval',json=note,headers=manager).status_code==409
+    run={'strategy_id':draft['id'],'start_at':(now()-timedelta(days=1)).isoformat(),'end_at':(now()+timedelta(days=1)).isoformat()}
+    assert client.post('/api/backtests',json=run,headers=manager).status_code==201
+    assert client.post('/api/strategies/'+draft['id']+'/request-approval',json=note,headers=manager).status_code==200
+    assert client.post('/api/strategies/'+draft['id']+'/approve',json=note,headers=manager).status_code==403
+    assert client.post('/api/strategies/'+draft['id']+'/approve',json=note).json()['status']=='APPROVED'
+    assert client.post('/api/strategies/'+draft['id']+'/activate').json()['status']=='ACTIVE'
+
+def test_manual_labels_and_signed_outbox_delivery(client,monkeypatch):
+    result=submit(client,event('label-and-deliver'))
+    label={'label':'FRAUD','source':'CHARGEBACK','observed_at':now().isoformat(),
+           'loss_amount_base':'12.50','reason':'Confirmed issuer chargeback'}
+    assert client.post('/api/events/label-and-deliver/label',json=label).status_code==200
+    metrics=client.get('/api/labels/metrics').json()
+    assert metrics['fraud']==1 and metrics['recall']==0
+    monkeypatch.setenv('RISKGUARD_WEBHOOK_URL','https://receiver.example/risk')
+    monkeypatch.setenv('RISKGUARD_WEBHOOK_SECRET','test-secret')
+    captured={}
+    class Response:
+        def raise_for_status(self):return None
+    class Receiver:
+        def post(self,url,content,headers):captured.update(url=url,content=content,headers=headers);return Response()
+    from app.outbox import dispatch
+    with client.factory.begin() as session:
+        report=dispatch(session,client=Receiver())
+    assert report=={'delivered':1,'failed':0,'selected':1}
+    assert captured['headers']['X-RiskGuard-Event'].startswith('decision:')
+    assert captured['headers']['X-RiskGuard-Signature'].startswith('sha256=')
+    with client.factory() as session:
+        row=session.scalar(select(ActionOutbox));assert row.status=='DELIVERED' and row.attempts==1
+    with client.factory.begin() as session:
+        assert dispatch(session,client=Receiver())['selected']==0

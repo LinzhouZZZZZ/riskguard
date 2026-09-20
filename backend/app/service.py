@@ -2,7 +2,7 @@ import hashlib
 import json
 from fastapi import HTTPException
 from sqlalchemy import select, text
-from .models import (AuditLog, Customer, Decision, Event, FeatureDefinition, FeatureSnapshot,
+from .models import (ActionOutbox, AuditLog, Customer, Decision, Event, FeatureDefinition, FeatureSnapshot,
                      RiskCase, Rule, RuleEvaluation, Strategy, StrategyRule)
 from .features import calculate
 from .engine import decide
@@ -22,13 +22,15 @@ def decision_view(session, decision):
     snapshot = session.get(FeatureSnapshot, event.id)
     rows = session.execute(select(RuleEvaluation, Rule).join(Rule, Rule.id == RuleEvaluation.rule_id).where(RuleEvaluation.decision_id == decision.id)).all()
     case = session.scalar(select(RiskCase).where(RiskCase.decision_id == decision.id))
+    delivery = session.scalar(select(ActionOutbox).where(ActionOutbox.decision_id == decision.id))
     return {'decision_id': decision.id, 'event_id': event.external_id, 'outcome': decision.outcome,
             'score': decision.score, 'actions': decision.actions, 'reason': decision.reason,
             'strategy': {'id': strategy.id, 'key': strategy.key, 'version': strategy.version},
             'features': snapshot.values, 'feature_versions': snapshot.definition_versions,
             'evaluations': [{'rule': rule.key, 'version': rule.version, 'matched': evaluation.matched,
                              'evidence': evaluation.evidence} for evaluation, rule in rows],
-            'case_id': case.id if case else None}
+            'case_id': case.id if case else None,
+            'delivery': {'event_key':delivery.event_key,'status':delivery.status} if delivery else None}
 
 def ingest(session, body, actor='gateway'):
     lock_pipeline(session)
@@ -56,6 +58,11 @@ def ingest(session, body, actor='gateway'):
     outcome, score, actions, reason, evaluations = decide(rules, features, strategy)
     decision = Decision(event_id=event.id, strategy_id=strategy.id, outcome=outcome, score=score, actions=actions, reason=reason)
     session.add(decision)
+    session.flush()
+    session.add(ActionOutbox(decision_id=decision.id,event_key=f'decision:{decision.id}',payload={
+        'type':'risk.decision.completed','event_id':event.external_id,'decision_id':decision.id,
+        'event_type':event.event_type,'customer_id':event.customer_id,'outcome':outcome,
+        'score':score,'actions':actions,'strategy':{'key':strategy.key,'version':strategy.version}}))
     session.flush()
     for rule, matched, evidence in evaluations:
         session.add(RuleEvaluation(decision_id=decision.id, rule_id=rule.id, matched=matched, evidence=evidence))

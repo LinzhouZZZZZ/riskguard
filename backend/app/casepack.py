@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from sqlalchemy.orm import sessionmaker
 from .db import make_engine
-from .models import Base, Customer, FxRate
+from .models import Base, Customer, FxRate, ListEntry
 from .schemas import EventIn
 from .seed import seed
 from .service import ingest
@@ -29,6 +29,9 @@ def run_case(case):
                 session.add(FxRate(base_currency=item.get('base_currency','AUD'), currency=item['currency'],
                                    rate=item['rate'], effective_at=when(base,item.get('offset_seconds',-3600)),
                                    source=item.get('source','CASE_PACK')))
+            for item in case.get('lists', []):
+                session.add(ListEntry(entity_type=item['entity_type'],value=item['value'],
+                                      reason=item.get('reason','CASE_PACK'),enabled=True))
             session.flush()
             for index, item in enumerate(case['events']):
                 body={

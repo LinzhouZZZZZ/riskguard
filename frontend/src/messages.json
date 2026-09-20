@@ -1582,5 +1582,193 @@
   "尚无外币汇率；AUD 使用 1:1 内置换算。": {
     "en": "No foreign FX rates yet; AUD uses the built-in 1:1 conversion.",
     "fr": "Aucun taux de devise étrangère ; l’AUD utilise la conversion intégrée 1:1."
+  },
+  "效果与交付": {
+    "en": "Effectiveness & delivery",
+    "fr": "Efficacité et livraison"
+  },
+  "待审批": {
+    "en": "Pending approval",
+    "fr": "En attente d’approbation"
+  },
+  "已批准": {
+    "en": "Approved",
+    "fr": "Approuvé"
+  },
+  "待交付": {
+    "en": "Pending delivery",
+    "fr": "En attente de livraison"
+  },
+  "已交付": {
+    "en": "Delivered",
+    "fr": "Livré"
+  },
+  "交付失败": {
+    "en": "Delivery failed",
+    "fr": "Échec de livraison"
+  },
+  "用确认标签衡量效果，并跟踪每一条业务决策的交付。": {
+    "en": "Measure effectiveness with confirmed labels and track every business decision.",
+    "fr": "Mesurez l’efficacité avec des étiquettes confirmées et suivez chaque décision."
+  },
+  "效果指标只使用已确认标签；未完成调查的事件不会被当作正常样本。": {
+    "en": "Metrics use confirmed labels only; unresolved events are not treated as legitimate.",
+    "fr": "Les indicateurs utilisent uniquement les étiquettes confirmées ; les événements non résolus ne sont pas considérés comme légitimes."
+  },
+  "已标注事件": {
+    "en": "Labelled events",
+    "fr": "Événements étiquetés"
+  },
+  "{0} 欺诈 · {1} 正常": {
+    "en": "{0} fraud · {1} legitimate",
+    "fr": "{0} fraude · {1} légitime"
+  },
+  "风险捕获率": {
+    "en": "Risk capture rate",
+    "fr": "Taux de détection"
+  },
+  "已确认欺诈中进入复核或拦截的比例": {
+    "en": "Share of confirmed fraud reviewed or blocked",
+    "fr": "Part des fraudes confirmées examinées ou bloquées"
+  },
+  "高风险准确率": {
+    "en": "High-risk precision",
+    "fr": "Précision du risque élevé"
+  },
+  "已标注高风险决策中的欺诈比例": {
+    "en": "Fraud share among labelled high-risk decisions",
+    "fr": "Part de fraude parmi les décisions à risque élevé étiquetées"
+  },
+  "高风险误报": {
+    "en": "High-risk false positives",
+    "fr": "Faux positifs à risque élevé"
+  },
+  "被复核或拦截后确认正常": {
+    "en": "Confirmed legitimate after review or block",
+    "fr": "Confirmé légitime après examen ou blocage"
+  },
+  "决策交付队列": {
+    "en": "Decision delivery queue",
+    "fr": "File de livraison des décisions"
+  },
+  "每条决策生成唯一消息；签名 Webhook 可安全重试而不重复创建。": {
+    "en": "Every decision creates one unique message; signed webhooks can be retried safely.",
+    "fr": "Chaque décision crée un message unique ; les webhooks signés peuvent être relancés sans doublon."
+  },
+  "立即交付": {
+    "en": "Deliver now",
+    "fr": "Livrer maintenant"
+  },
+  "尚未配置 Webhook": {
+    "en": "Webhook is not configured",
+    "fr": "Webhook non configuré"
+  },
+  "已交付 {0} 条，失败 {1} 条": {
+    "en": "{0} delivered, {1} failed",
+    "fr": "{0} livrés, {1} échoués"
+  },
+  "消息标识": {
+    "en": "Message ID",
+    "fr": "Identifiant du message"
+  },
+  "尝试次数": {
+    "en": "Attempts",
+    "fr": "Tentatives"
+  },
+  "下次尝试": {
+    "en": "Next attempt",
+    "fr": "Prochaine tentative"
+  },
+  "最近错误": {
+    "en": "Latest error",
+    "fr": "Dernière erreur"
+  },
+  "审批理由": {
+    "en": "Approval rationale",
+    "fr": "Motif d’approbation"
+  },
+  "说明回测结果、影响范围和发布理由…": {
+    "en": "Describe backtest results, impact, and release rationale…",
+    "fr": "Décrivez les résultats du test, l’impact et le motif de publication…"
+  },
+  "策略 v{0} 已提交审批": {
+    "en": "Strategy v{0} submitted for approval",
+    "fr": "Stratégie v{0} soumise à approbation"
+  },
+  "申请审批": {
+    "en": "Request approval",
+    "fr": "Demander l’approbation"
+  },
+  "策略 v{0} 已批准": {
+    "en": "Strategy v{0} approved",
+    "fr": "Stratégie v{0} approuvée"
+  },
+  "批准此版本": {
+    "en": "Approve this version",
+    "fr": "Approuver cette version"
+  },
+  "草稿需先完成回测和双人审批，批准后才能发布；已运行版本可紧急回滚。": {
+    "en": "Drafts require a backtest and two-person approval; active history remains available for emergency rollback.",
+    "fr": "Les brouillons exigent un test et une approbation à deux personnes ; les anciennes versions restent disponibles pour un retour urgent."
+  },
+  "确认风险标签": {
+    "en": "Confirm risk label",
+    "fr": "Confirmer l’étiquette de risque"
+  },
+  "确认正常": {
+    "en": "Confirmed legitimate",
+    "fr": "Confirmé légitime"
+  },
+  "标签": {
+    "en": "Label",
+    "fr": "Étiquette"
+  },
+  "标签来源": {
+    "en": "Label source",
+    "fr": "Source de l’étiquette"
+  },
+  "人工确认": {
+    "en": "Manual confirmation",
+    "fr": "Confirmation manuelle"
+  },
+  "拒付": {
+    "en": "Chargeback",
+    "fr": "Rétrofacturation"
+  },
+  "客户报告": {
+    "en": "Customer report",
+    "fr": "Signalement client"
+  },
+  "损失金额（AUD）": {
+    "en": "Loss amount (AUD)",
+    "fr": "Montant de la perte (AUD)"
+  },
+  "标签依据": {
+    "en": "Label evidence",
+    "fr": "Justification de l’étiquette"
+  },
+  "保存风险标签": {
+    "en": "Save risk label",
+    "fr": "Enregistrer l’étiquette"
+  },
+  "申请策略审批": {
+    "en": "Request strategy approval",
+    "fr": "Demander l’approbation de la stratégie"
+  },
+  "批准策略": {
+    "en": "Approve strategy",
+    "fr": "Approuver la stratégie"
+  },
+  "运行历史回测": {
+    "en": "Run historical backtest",
+    "fr": "Exécuter le test historique"
+  },
+  "交付决策消息": {
+    "en": "Deliver decision messages",
+    "fr": "Livrer les messages de décision"
+  },
+  "重试决策消息": {
+    "en": "Retry decision message",
+    "fr": "Réessayer le message de décision"
   }
 }

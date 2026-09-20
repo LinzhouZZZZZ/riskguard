@@ -19,6 +19,12 @@ services:
       RISKGUARD_API_KEY: ${RISKGUARD_API_KEY:?Set RISKGUARD_API_KEY in .env}
       RISKGUARD_ADMIN_USERNAME: ${RISKGUARD_ADMIN_USERNAME:-admin}
       RISKGUARD_ADMIN_PASSWORD: ${RISKGUARD_ADMIN_PASSWORD:-}
+      RISKGUARD_BASE_CURRENCY: ${RISKGUARD_BASE_CURRENCY:-AUD}
+      RISKGUARD_FX_MAX_AGE_HOURS: ${RISKGUARD_FX_MAX_AGE_HOURS:-96}
+      RISKGUARD_MIN_BACKTEST_EVENTS: ${RISKGUARD_MIN_BACKTEST_EVENTS:-1}
+      RISKGUARD_MAX_BACKTEST_CHANGE_RATE: ${RISKGUARD_MAX_BACKTEST_CHANGE_RATE:-0.5}
+      RISKGUARD_WEBHOOK_URL: ${RISKGUARD_WEBHOOK_URL:-}
+      RISKGUARD_WEBHOOK_SECRET: ${RISKGUARD_WEBHOOK_SECRET:-}
     depends_on:
       db:
         condition: service_healthy
@@ -36,5 +42,12 @@ services:
       interval: 10s
       timeout: 3s
       retries: 10
+  outbox:
+    build: ./backend
+    environment: *environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: ["python", "-m", "app.outbox", "--watch"]
 volumes:
   pgdata:

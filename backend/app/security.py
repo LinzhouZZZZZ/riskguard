@@ -65,8 +65,8 @@ def authenticate_request(request,session):
     elif path.startswith('/api/users'):
         enforce(principal,'ADMIN')
     elif request.method not in ('GET','HEAD'):
-        if '/activate' in path:enforce(principal,'ADMIN')
-        elif path.startswith(('/api/rules','/api/strategies','/api/lists','/api/fx-rates','/api/console/strategies','/api/backtests')):
+        if '/activate' in path or '/approve' in path:enforce(principal,'ADMIN')
+        elif path.startswith(('/api/rules','/api/strategies','/api/lists','/api/fx-rates','/api/console/strategies','/api/backtests','/api/outbox','/api/events/')):
             enforce(principal,'ADMIN','MANAGER')
     request.state.principal=principal
     return principal

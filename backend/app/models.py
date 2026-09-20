@@ -79,9 +79,14 @@ class Strategy(Record, Base):
     status: Mapped[str] = mapped_column(String(16), default="DRAFT")
     review_threshold: Mapped[int] = mapped_column(Integer, default=40)
     block_threshold: Mapped[int] = mapped_column(Integer, default=70)
+    requested_by: Mapped[str | None] = mapped_column(ForeignKey('users.id'))
+    requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    approved_by: Mapped[str | None] = mapped_column(ForeignKey('users.id'))
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    approval_note: Mapped[str | None] = mapped_column(String(1000))
     __table_args__ = (
         UniqueConstraint("key", "version"), CheckConstraint("version > 0"),
-        CheckConstraint("status IN ('DRAFT','TESTING','ACTIVE','DISABLED','ARCHIVED')"),
+        CheckConstraint("status IN ('DRAFT','TESTING','APPROVAL_PENDING','APPROVED','ACTIVE','DISABLED','ARCHIVED')"),
         CheckConstraint("review_threshold > 0 AND block_threshold > review_threshold AND block_threshold <= 100"),
         Index("uq_active_strategy_event", "event_type", unique=True,
               postgresql_where=text("status = 'ACTIVE'"), sqlite_where=text("status = 'ACTIVE'")),
@@ -181,3 +186,35 @@ class BacktestRun(Record, Base):
     start_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     end_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     result: Mapped[dict] = mapped_column(J)
+
+class FraudLabel(Record, Base):
+    __tablename__ = 'fraud_labels'
+    event_id: Mapped[str] = mapped_column(ForeignKey('events.id'), unique=True)
+    label: Mapped[str] = mapped_column(String(16))
+    source: Mapped[str] = mapped_column(String(32))
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    actor_id: Mapped[str | None] = mapped_column(ForeignKey('users.id'))
+    loss_amount_base: Mapped[Decimal | None] = mapped_column(Numeric(30, 6))
+    reason: Mapped[str] = mapped_column(String(2000))
+    __table_args__ = (
+        CheckConstraint("label IN ('FRAUD','LEGITIMATE')"),
+        CheckConstraint("source IN ('CASE','CHARGEBACK','CUSTOMER_REPORT','MANUAL','IMPORT')"),
+        CheckConstraint('loss_amount_base IS NULL OR loss_amount_base >= 0'),
+        Index('ix_fraud_label_observed', 'observed_at'),
+    )
+
+class ActionOutbox(Record, Base):
+    __tablename__ = 'action_outbox'
+    decision_id: Mapped[str] = mapped_column(ForeignKey('decisions.id'), unique=True)
+    event_key: Mapped[str] = mapped_column(String(128), unique=True)
+    status: Mapped[str] = mapped_column(String(16), default='PENDING')
+    payload: Mapped[dict] = mapped_column(J)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_error: Mapped[str | None] = mapped_column(String(1000))
+    __table_args__ = (
+        CheckConstraint("status IN ('PENDING','DELIVERED','FAILED')"),
+        CheckConstraint('attempts >= 0'),
+        Index('ix_action_outbox_delivery', 'status', 'next_attempt_at'),
+    )

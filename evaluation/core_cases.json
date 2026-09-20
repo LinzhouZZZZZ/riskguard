@@ -1,26 +1,1273 @@
 {
   "name": "RiskGuard SME core acceptance cases",
-  "version": 1,
+  "version": 2,
   "cases": [
-    {"id":"pay-normal-aud","title":"Normal domestic payment","category":"payment","events":[{"event_type":"PAYMENT_CREATED","payload":{"amount":"120.00","currency":"AUD"},"expect":{"outcome":"ALLOW","score":0,"matched_rules":[],"features":{"transaction_amount_base":"120.000000","fx_conversion_status":"OK"}}}]},
-    {"id":"pay-high-aud","title":"High payment on a new device","category":"payment","events":[{"event_type":"PAYMENT_CREATED","payload":{"amount":"4500.00","currency":"AUD"},"expect":{"outcome":"REVIEW","score":40,"matched_rules":["R001","R004"]}}]},
-    {"id":"pay-jpy-normalized","title":"JPY nominal amount does not equal AUD threshold","category":"currency","fx_rates":[{"currency":"JPY","rate":"0.0105"}],"events":[{"event_type":"PAYMENT_CREATED","payload":{"amount":"3000.00","currency":"JPY"},"expect":{"outcome":"ALLOW","score":0,"matched_rules":[],"features":{"transaction_amount_base":"31.500000","fx_conversion_status":"OK"}}}]},
-    {"id":"pay-usd-normalized","title":"Foreign payment crosses AUD threshold after conversion","category":"currency","fx_rates":[{"currency":"USD","rate":"1.5000"}],"events":[{"event_type":"PAYMENT_CREATED","payload":{"amount":"2500.00","currency":"USD"},"expect":{"outcome":"REVIEW","score":40,"matched_rules":["R001","R004"],"features":{"transaction_amount_base":"3750.000000"}}}]},
-    {"id":"pay-missing-rate","title":"Missing FX rate fails safely to review","category":"currency-safety","events":[{"event_type":"PAYMENT_CREATED","payload":{"amount":"50.00","currency":"NZD"},"expect":{"outcome":"REVIEW","score":0,"matched_rules":["FX001"],"features":{"fx_conversion_status":"MISSING"}}}]},
-    {"id":"pay-stale-rate","title":"Stale FX rate fails safely to review","category":"currency-safety","fx_rates":[{"currency":"USD","rate":"1.5000","offset_seconds":-432000}],"events":[{"event_type":"PAYMENT_CREATED","payload":{"amount":"50.00","currency":"USD"},"expect":{"outcome":"REVIEW","score":0,"matched_rules":["FX001"],"features":{"fx_conversion_status":"STALE"}}}]},
-    {"id":"login-velocity","title":"Repeated failed login requires MFA","category":"account-security","events":[
-      {"event_type":"LOGIN_ATTEMPT","payload":{"success":false},"expect":{"outcome":"ALLOW"}},
-      {"event_type":"LOGIN_ATTEMPT","payload":{"success":false},"expect":{"outcome":"ALLOW"}},
-      {"event_type":"LOGIN_ATTEMPT","payload":{"success":false},"expect":{"outcome":"ALLOW"}},
-      {"event_type":"LOGIN_ATTEMPT","payload":{"success":false},"expect":{"outcome":"ALLOW"}},
-      {"event_type":"LOGIN_ATTEMPT","payload":{"success":false},"expect":{"outcome":"REQUIRE_MFA","matched_rules":["L001"]}}
-    ]},
-    {"id":"coupon-velocity","title":"Fourth coupon claim is limited","category":"promotion-abuse","events":[
-      {"event_type":"COUPON_CLAIMED","expect":{"outcome":"ALLOW"}},
-      {"event_type":"COUPON_CLAIMED","expect":{"outcome":"ALLOW"}},
-      {"event_type":"COUPON_CLAIMED","expect":{"outcome":"ALLOW"}},
-      {"event_type":"COUPON_CLAIMED","expect":{"outcome":"LIMIT","matched_rules":["C001"]}}
-    ]},
-    {"id":"password-reset-device","title":"Password reset on a new device is challenged","category":"account-security","events":[{"event_type":"PASSWORD_RESET","expect":{"outcome":"CHALLENGE","matched_rules":["P001"]}}]}
+    {
+      "id": "pay-normal-aud",
+      "title": "Normal domestic payment",
+      "category": "payment",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "payload": {
+            "amount": "120.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 0,
+            "matched_rules": [],
+            "features": {
+              "transaction_amount_base": "120.000000",
+              "fx_conversion_status": "OK"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-high-aud",
+      "title": "High payment on a new device",
+      "category": "payment",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "payload": {
+            "amount": "4500.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "REVIEW",
+            "score": 40,
+            "matched_rules": [
+              "R001",
+              "R004"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-jpy-normalized",
+      "title": "JPY nominal amount does not equal AUD threshold",
+      "category": "currency",
+      "fx_rates": [
+        {
+          "currency": "JPY",
+          "rate": "0.0105"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "payload": {
+            "amount": "3000.00",
+            "currency": "JPY"
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 0,
+            "matched_rules": [],
+            "features": {
+              "transaction_amount_base": "31.500000",
+              "fx_conversion_status": "OK"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-usd-normalized",
+      "title": "Foreign payment crosses AUD threshold after conversion",
+      "category": "currency",
+      "fx_rates": [
+        {
+          "currency": "USD",
+          "rate": "1.5000"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "payload": {
+            "amount": "2500.00",
+            "currency": "USD"
+          },
+          "expect": {
+            "outcome": "REVIEW",
+            "score": 40,
+            "matched_rules": [
+              "R001",
+              "R004"
+            ],
+            "features": {
+              "transaction_amount_base": "3750.000000"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-missing-rate",
+      "title": "Missing FX rate fails safely to review",
+      "category": "currency-safety",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "payload": {
+            "amount": "50.00",
+            "currency": "NZD"
+          },
+          "expect": {
+            "outcome": "REVIEW",
+            "score": 0,
+            "matched_rules": [
+              "FX001"
+            ],
+            "features": {
+              "fx_conversion_status": "MISSING"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-stale-rate",
+      "title": "Stale FX rate fails safely to review",
+      "category": "currency-safety",
+      "fx_rates": [
+        {
+          "currency": "USD",
+          "rate": "1.5000",
+          "offset_seconds": -432000
+        }
+      ],
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "payload": {
+            "amount": "50.00",
+            "currency": "USD"
+          },
+          "expect": {
+            "outcome": "REVIEW",
+            "score": 0,
+            "matched_rules": [
+              "FX001"
+            ],
+            "features": {
+              "fx_conversion_status": "STALE"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "login-velocity",
+      "title": "Repeated failed login requires MFA",
+      "category": "account-security",
+      "events": [
+        {
+          "event_type": "LOGIN_ATTEMPT",
+          "payload": {
+            "success": false
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "LOGIN_ATTEMPT",
+          "payload": {
+            "success": false
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "LOGIN_ATTEMPT",
+          "payload": {
+            "success": false
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "LOGIN_ATTEMPT",
+          "payload": {
+            "success": false
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "LOGIN_ATTEMPT",
+          "payload": {
+            "success": false
+          },
+          "expect": {
+            "outcome": "REQUIRE_MFA",
+            "matched_rules": [
+              "L001"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "coupon-velocity",
+      "title": "Fourth coupon claim is limited",
+      "category": "promotion-abuse",
+      "events": [
+        {
+          "event_type": "COUPON_CLAIMED",
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "COUPON_CLAIMED",
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "COUPON_CLAIMED",
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "COUPON_CLAIMED",
+          "expect": {
+            "outcome": "LIMIT",
+            "matched_rules": [
+              "C001"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "password-reset-device",
+      "title": "Password reset on a new device is challenged",
+      "category": "account-security",
+      "events": [
+        {
+          "event_type": "PASSWORD_RESET",
+          "expect": {
+            "outcome": "CHALLENGE",
+            "matched_rules": [
+              "P001"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-aud-boundary-01",
+      "title": "AUD amount boundary 1.00",
+      "category": "payment-boundary",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "1.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-aud-boundary-02",
+      "title": "AUD amount boundary 99.99",
+      "category": "payment-boundary",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "99.99",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-aud-boundary-03",
+      "title": "AUD amount boundary 999.99",
+      "category": "payment-boundary",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "999.99",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-aud-boundary-04",
+      "title": "AUD amount boundary 1000.00",
+      "category": "payment-boundary",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "1000.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-aud-boundary-05",
+      "title": "AUD amount boundary 1000.01",
+      "category": "payment-boundary",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "1000.01",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-aud-boundary-06",
+      "title": "AUD amount boundary 1500.00",
+      "category": "payment-boundary",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "1500.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-aud-boundary-07",
+      "title": "AUD amount boundary 2999.99",
+      "category": "payment-boundary",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "2999.99",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-aud-boundary-08",
+      "title": "AUD amount boundary 3000.00",
+      "category": "payment-boundary",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "3000.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-aud-boundary-09",
+      "title": "AUD amount boundary 3000.01",
+      "category": "payment-boundary",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "3000.01",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "REVIEW",
+            "score": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-aud-boundary-10",
+      "title": "AUD amount boundary 5000.00",
+      "category": "payment-boundary",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "5000.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "REVIEW",
+            "score": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-country-mismatch-01",
+      "title": "Country mismatch at AUD 10.00",
+      "category": "geo-risk",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "SG",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-country-mismatch-02",
+      "title": "Country mismatch at AUD 1000.00",
+      "category": "geo-risk",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "SG",
+          "payload": {
+            "amount": "1000.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-country-mismatch-03",
+      "title": "Country mismatch at AUD 1000.01",
+      "category": "geo-risk",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "SG",
+          "payload": {
+            "amount": "1000.01",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 35
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-country-mismatch-04",
+      "title": "Country mismatch at AUD 3000.00",
+      "category": "geo-risk",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "SG",
+          "payload": {
+            "amount": "3000.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 35
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-country-mismatch-05",
+      "title": "Country mismatch at AUD 3000.01",
+      "category": "geo-risk",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "SG",
+          "payload": {
+            "amount": "3000.01",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "REVIEW",
+            "score": 55
+          }
+        }
+      ]
+    },
+    {
+      "id": "payment-failure-velocity",
+      "title": "Third failed payment enters review",
+      "category": "payment-abuse",
+      "events": [
+        {
+          "event_type": "PAYMENT_FAILED",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "PAYMENT_FAILED",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "PAYMENT_FAILED",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "REVIEW",
+            "matched_rules": [
+              "F001"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "registration-ip-velocity",
+      "title": "Sixth registration from one IP enters review",
+      "category": "registration-abuse",
+      "events": [
+        {
+          "event_type": "USER_REGISTERED",
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "USER_REGISTERED",
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "USER_REGISTERED",
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "USER_REGISTERED",
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "USER_REGISTERED",
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "USER_REGISTERED",
+          "expect": {
+            "outcome": "REVIEW",
+            "matched_rules": [
+              "G001"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "login-new-device-foreign",
+      "title": "New foreign login requires MFA",
+      "category": "account-security",
+      "events": [
+        {
+          "event_type": "LOGIN_ATTEMPT",
+          "country": "SG",
+          "payload": {
+            "success": true
+          },
+          "expect": {
+            "outcome": "REQUIRE_MFA",
+            "matched_rules": [
+              "L003"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "login-known-country-success",
+      "title": "Normal successful login is allowed",
+      "category": "account-security",
+      "events": [
+        {
+          "event_type": "LOGIN_ATTEMPT",
+          "payload": {
+            "success": true
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-payment-created-customer",
+      "title": "Customer deny list blocks PAYMENT_CREATED",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "customer",
+          "value": "case-customer"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-payment-created-device",
+      "title": "Device deny list blocks PAYMENT_CREATED",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "device",
+          "value": "case-device"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-payment-created-ip",
+      "title": "Ip deny list blocks PAYMENT_CREATED",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "ip",
+          "value": "192.0.2.10"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-payment-failed-customer",
+      "title": "Customer deny list blocks PAYMENT_FAILED",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "customer",
+          "value": "case-customer"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "PAYMENT_FAILED",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-payment-failed-device",
+      "title": "Device deny list blocks PAYMENT_FAILED",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "device",
+          "value": "case-device"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "PAYMENT_FAILED",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-payment-failed-ip",
+      "title": "Ip deny list blocks PAYMENT_FAILED",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "ip",
+          "value": "192.0.2.10"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "PAYMENT_FAILED",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-login-attempt-customer",
+      "title": "Customer deny list blocks LOGIN_ATTEMPT",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "customer",
+          "value": "case-customer"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "LOGIN_ATTEMPT",
+          "payload": {
+            "success": true
+          },
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-login-attempt-device",
+      "title": "Device deny list blocks LOGIN_ATTEMPT",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "device",
+          "value": "case-device"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "LOGIN_ATTEMPT",
+          "payload": {
+            "success": true
+          },
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-login-attempt-ip",
+      "title": "Ip deny list blocks LOGIN_ATTEMPT",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "ip",
+          "value": "192.0.2.10"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "LOGIN_ATTEMPT",
+          "payload": {
+            "success": true
+          },
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-user-registered-customer",
+      "title": "Customer deny list blocks USER_REGISTERED",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "customer",
+          "value": "case-customer"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "USER_REGISTERED",
+          "payload": {},
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-user-registered-device",
+      "title": "Device deny list blocks USER_REGISTERED",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "device",
+          "value": "case-device"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "USER_REGISTERED",
+          "payload": {},
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-user-registered-ip",
+      "title": "Ip deny list blocks USER_REGISTERED",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "ip",
+          "value": "192.0.2.10"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "USER_REGISTERED",
+          "payload": {},
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-password-reset-customer",
+      "title": "Customer deny list blocks PASSWORD_RESET",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "customer",
+          "value": "case-customer"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "PASSWORD_RESET",
+          "payload": {},
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-password-reset-device",
+      "title": "Device deny list blocks PASSWORD_RESET",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "device",
+          "value": "case-device"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "PASSWORD_RESET",
+          "payload": {},
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-password-reset-ip",
+      "title": "Ip deny list blocks PASSWORD_RESET",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "ip",
+          "value": "192.0.2.10"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "PASSWORD_RESET",
+          "payload": {},
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-coupon-claimed-customer",
+      "title": "Customer deny list blocks COUPON_CLAIMED",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "customer",
+          "value": "case-customer"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "COUPON_CLAIMED",
+          "payload": {},
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-coupon-claimed-device",
+      "title": "Device deny list blocks COUPON_CLAIMED",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "device",
+          "value": "case-device"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "COUPON_CLAIMED",
+          "payload": {},
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blacklist-coupon-claimed-ip",
+      "title": "Ip deny list blocks COUPON_CLAIMED",
+      "category": "deny-list",
+      "lists": [
+        {
+          "entity_type": "ip",
+          "value": "192.0.2.10"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "COUPON_CLAIMED",
+          "payload": {},
+          "expect": {
+            "outcome": "BLOCK"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-currency-average-spike",
+      "title": "Base-currency average detects a cross-currency spike",
+      "category": "currency-behaviour",
+      "fx_rates": [
+        {
+          "currency": "USD",
+          "rate": "1.5"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "100.00",
+            "currency": "USD"
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "500.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 25
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-currency-average-normal",
+      "title": "Base-currency average accepts a proportional payment",
+      "category": "currency-behaviour",
+      "fx_rates": [
+        {
+          "currency": "USD",
+          "rate": "1.5"
+        }
+      ],
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "100.00",
+            "currency": "USD"
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "300.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "payment-velocity-five",
+      "title": "Five payments remain below velocity rule",
+      "category": "payment-velocity",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        }
+      ]
+    },
+    {
+      "id": "payment-velocity-six",
+      "title": "Sixth payment triggers velocity evidence",
+      "category": "payment-velocity",
+      "events": [
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "PAYMENT_CREATED",
+          "country": "AU",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW"
+          }
+        },
+        {
+          "event_type": "PAYMENT_CREATED",
+          "payload": {
+            "amount": "10.00",
+            "currency": "AUD"
+          },
+          "expect": {
+            "outcome": "ALLOW",
+            "score": 20,
+            "matched_rules": [
+              "R003"
+            ]
+          }
+        }
+      ]
+    }
   ]
 }

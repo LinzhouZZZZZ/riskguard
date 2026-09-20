@@ -6,13 +6,13 @@ from sqlalchemy.exc import IntegrityError
 from .db import Session
 from .engine import validate_condition
 from .features import BASE_CURRENCY, CATALOG
-from .models import (AuditLog, Customer, Decision, Event, FeatureDefinition, FxRate, ListEntry,
+from .models import (AuditLog, Customer, Decision, Event, FeatureDefinition, FraudLabel, FxRate, ListEntry,
                      RiskCase, Rule, Strategy, StrategyRule, now)
 from .schemas import CustomerIn, EventIn, FxRateIn, ListIn, ResolutionIn, RuleIn, StrategyIn
 from .service import audit, decision_view, ingest, lock_pipeline
 from fastapi import Request
 
-app = FastAPI(title='RiskGuard SME Risk Control Platform', version='0.1.0')
+app = FastAPI(title='RiskGuard SME Risk Control Platform', version='0.2.1')
 
 def session_dependency():
     with Session() as session:
@@ -61,7 +61,8 @@ def event_detail(external_id: str, session=SessionDep):
     event = session.scalar(select(Event).where(Event.external_id == external_id))
     if not event:
         raise HTTPException(404, 'event not found')
-    return {'event': event, 'decision': decision_view(session, session.scalar(select(Decision).where(Decision.event_id == event.id)))}
+    return {'event': event, 'decision': decision_view(session, session.scalar(select(Decision).where(Decision.event_id == event.id))),
+            'label':session.scalar(select(FraudLabel).where(FraudLabel.event_id==event.id))}
 
 @app.get('/api/features', dependencies=AUTH)
 def features(session=SessionDep):
@@ -123,6 +124,8 @@ def activate(id: str, request: Request, session=SessionDep):
         raise HTTPException(404, 'strategy not found')
     if strategy.status == 'ARCHIVED':
         raise HTTPException(409, 'archived strategy cannot be activated')
+    if strategy.status not in ('APPROVED','DISABLED'):
+        raise HTTPException(409, 'strategy must complete backtest and two-person approval before activation')
     previous = list(session.scalars(select(Strategy).where(Strategy.event_type == strategy.event_type, Strategy.status == 'ACTIVE')))
     for old in previous:
         old.status = 'DISABLED'

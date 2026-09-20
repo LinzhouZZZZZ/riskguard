@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import sessionmaker
 from app.db import make_engine
 from app.main import app, session_dependency
-from app.models import Base, Event, Decision, RiskCase, FeatureSnapshot
+from app.models import ActionOutbox, Base, Event, Decision, RiskCase, FeatureSnapshot, Strategy
 from app.seed import seed
 from app.security import hash_password,issue_session,attempts
 from app.models import User
@@ -67,7 +67,7 @@ def test_allow_and_idempotency(client):
     body['payload']['amount'] = '20.00'
     assert client.post('/api/events', json=body).status_code == 409
     with client.factory() as s:
-        for model in [Event, Decision, FeatureSnapshot]:
+        for model in [Event, Decision, FeatureSnapshot, ActionOutbox]:
             assert s.scalar(select(func.count()).select_from(model)) == 1
 
 def test_review_case_and_feedback(client):
@@ -133,6 +133,8 @@ def test_strategy_publication_and_pinned_evidence(client):
         'condition':{'feature':'transaction_amount','op':'>','value':0},'outcome':'REVIEW'}).json()
     strategy = client.post('/api/strategies', json={'key':'payment_created','version':2,'event_type':'PAYMENT_CREATED','rule_ids':[rule['id']]}).json()
     assert submit(client, event('draft'))['outcome'] == 'ALLOW'
+    with client.factory.begin() as session:
+        session.get(Strategy,strategy['id']).status='APPROVED'
     assert client.post(f"/api/strategies/{strategy['id']}/activate").status_code == 200
     assert submit(client, event('new'))['outcome'] == 'REVIEW'
     assert client.get('/api/events/old').json()['decision'] == first

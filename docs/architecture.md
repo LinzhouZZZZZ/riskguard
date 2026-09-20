@@ -7,8 +7,10 @@ flowchart LR
   F --> R[Rule Engine: 版本化 JSON 条件]
   R --> D[Decision Engine: 硬决策 / 动作 / 分数]
   D --> C[REVIEW 自动建案]
-  D --> A[返回业务动作]
-  C --> Q[人工处置及反馈]
+  D --> A[Action Outbox: 签名 / 重试 / 幂等]
+  A --> X[业务 Webhook]
+  C --> Q[人工处置及欺诈标签]
+  Q --> M[捕获率 / 准确率 / 误报 / 损失]
   G --> P[(PostgreSQL 原子事务)]
   F --> P
   D --> P
@@ -26,9 +28,11 @@ erDiagram
   decisions ||--|{ rule_evaluations : explains
   rule_versions ||--o{ rule_evaluations : evaluates
   decisions ||--o| cases : creates
+  decisions ||--|| action_outbox : delivers
+  events ||--o| fraud_labels : receives
 ```
 
-六大实体：Event 对应 `events`；Feature 对应 `feature_definitions` 与 `feature_snapshots`；Rule 对应 `rule_versions`；Strategy 对应 `strategy_versions` 与 `strategy_rules`；Decision 对应 `decisions` 与 `rule_evaluations`；Case 对应 `cases`。辅助实体包括可信客户档案、黑名单和审计日志。设备与 IP 当前用稳定标识及事件索引表达，独立设备档案留待后续。
+六大实体：Event 对应 `events`；Feature 对应 `feature_definitions` 与 `feature_snapshots`；Rule 对应 `rule_versions`；Strategy 对应 `strategy_versions` 与 `strategy_rules`；Decision 对应 `decisions` 与 `rule_evaluations`；Case 对应 `cases`。辅助实体包括可信客户档案、黑名单、版本化汇率、欺诈标签、动作 Outbox、用户和审计日志。
 
 ## 一致性与可解释性
 
@@ -52,14 +56,16 @@ erDiagram
 
 先汇总 SCORE 并封顶 100；如命中 DECISION，选择严重性最高的硬决策；否则在评分结果和 ACTION 之间选择最高严重性。顺序为 BLOCK > REVIEW > REQUIRE_MFA > CHALLENGE > LIMIT > ALLOW。同一策略内硬 BLOCK 总能覆盖硬 ALLOW，演示未启用白名单绕过。priority 决定规则求值顺序，不用于使低严重性决策覆盖高严重性决策。
 
-REVIEW 创建唯一案件。案件结论作为反馈保存，不重写初始决策；BLOCK/REVIEW 响应不派发相互冲突的 MFA 动作。其他动作由业务调用方执行。本版缺少可靠投递/outbox，不能保证下游动作已经执行。
+REVIEW 创建唯一案件。案件结论生成带来源、确认时间和操作人的 `FraudLabel`，不重写初始决策。BLOCK/REVIEW 响应不派发相互冲突的 MFA 动作。每条新决策在同一事务写入唯一 Outbox 消息；独立 worker 通过 HMAC-SHA256 签名 Webhook 投递，并以稳定消息标识支持下游幂等。网络失败采用指数退避，运营台可以查看和手动重试。
 
-## 后续实施顺序
+## 策略发布治理
 
-员工身份/RBAC及配置审批 → 案件分配与评论 → 可重现回溯测试 → Redis 特征与吞吐测试 → 动作 outbox。React 运营台已接入同源 API，支持中文、英语、法语。策略 DSL 当前支持 all/any 和固定优先级组合，不包含图形化可编排分支流程。
+新策略版本保持 DRAFT，必须先运行至少 `RISKGUARD_MIN_BACKTEST_EVENTS` 条历史样本的回测，且决策变化率不得超过 `RISKGUARD_MAX_BACKTEST_CHANGE_RATE`。经理或管理员提交审批后，必须由另一名管理员批准；只有 APPROVED 版本可以首次发布。曾经运行过的 DISABLED 版本允许管理员紧急回滚。申请、批准、发布和回滚全部写入审计日志。
+
+React 运营台支持中文、英语、法语。策略 DSL 当前支持 all/any 和固定优先级组合，不包含图形化可编排分支流程。下一阶段重点是多组织隔离、自动汇率供应商、Redis 增量特征和生产监控。
 
 ## 运营台会话与策略编辑
 
-前端构建产物由 FastAPI 提供；API key 登录后换取 8 小时 HMAC 签名的 HttpOnly、SameSite=Strict cookie，HTTPS 部署使用 Secure 标记。Cookie 写请求检查 Origin，API key 接入保持兼容。当前不是多用户身份系统，退出会清除当前浏览器的 cookie，独立复制的未过期 token 尚无服务端撤销机制。
+前端构建产物由 FastAPI 提供；员工使用独立账号登录并获得 8 小时随机会话 token，数据库只保存 SHA-256 摘要。Cookie 使用 HttpOnly、SameSite=Strict，HTTPS 部署使用 Secure 标记；Cookie 写请求检查 Origin。管理员可以撤销账号的全部会话，API key 仅允许客户和事件接入。
 
 `POST /api/console/strategies/{id}/revise` 在同一事务内验证规则、分配递增版本、创建改动的规则版本及策略草稿，并记录审计。与发布/接入使用同一 PostgreSQL 事务锁，历史版本不变；任一步失败整体回滚。控制台概览采用数据库聚合，事件与案件查询在服务端筛选和分页。

@@ -120,6 +120,8 @@ def install_console(app, session_dependency, authenticate):
             rules=list(session.scalars(select(Rule).join(StrategyRule,StrategyRule.rule_id==Rule.id).where(StrategyRule.strategy_id==s.id).order_by(Rule.priority,Rule.key)))
             result.append({'id':s.id,'key':s.key,'version':s.version,'event_type':s.event_type,'status':s.status,
                 'review_threshold':s.review_threshold,'block_threshold':s.block_threshold,
+                'requested_by':s.requested_by,'requested_at':s.requested_at,'approved_by':s.approved_by,
+                'approved_at':s.approved_at,'approval_note':s.approval_note,
                 'rules':[{'id':r.id,'key':r.key,'version':r.version,'kind':r.kind,'condition':r.condition,'weight':r.weight,'outcome':r.outcome} for r in rules]})
         return result
 

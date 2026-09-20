@@ -60,6 +60,10 @@ try {
     if ($listening) { throw 'Port 8000 is already in use. Stop the existing API before starting another.' }
     $apiProcess = Start-Process -FilePath $python -ArgumentList @('-m','uvicorn','app.main:app','--host','127.0.0.1','--port','8000') -WorkingDirectory (Get-Location).Path -WindowStyle Hidden -RedirectStandardOutput (Join-Path $runtime 'api.stdout.log') -RedirectStandardError (Join-Path $runtime 'api.stderr.log') -PassThru
     $apiProcess.Id | Set-Content (Join-Path $runtime 'api.pid')
+    if ($env:RISKGUARD_WEBHOOK_URL -and $env:RISKGUARD_WEBHOOK_SECRET) {
+        $worker = Start-Process -FilePath $python -ArgumentList @('-m','app.outbox','--watch') -WorkingDirectory (Get-Location).Path -WindowStyle Hidden -RedirectStandardOutput (Join-Path $runtime 'outbox.stdout.log') -RedirectStandardError (Join-Path $runtime 'outbox.stderr.log') -PassThru
+        $worker.Id | Set-Content (Join-Path $runtime 'outbox.pid')
+    }
 } finally { Pop-Location }
 $ready = $false
 for ($attempt = 0; $attempt -lt 30; $attempt++) {
